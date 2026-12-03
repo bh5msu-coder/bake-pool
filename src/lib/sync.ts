@@ -2,7 +2,7 @@ import "server-only";
 // Server-side job that reads John's lines from the Google Sheet and writes them to Supabase with the secret key.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { nextDeadline } from "./deadline";
-import { GAMES_PER_WEEK, parseConverter, parseSummaryTab, type ParsedGame, type Period, type TabReader } from "./sheet";
+import { GAMES_PER_WEEK, dropCarriedOver, parseConverter, parseSummaryTab, type ParsedGame, type Period, type TabReader } from "./sheet";
 
 const key = (g: { away: string; home: string }) => `${g.away}|${g.home}`;
 
@@ -35,10 +35,12 @@ export async function planLinesSync(sb: SupabaseClient, read: TabReader, now = n
   type WeekRow = { id: number; week: number; label: string | null; deadline: string | null; games: { count: number }[] };
   const all = (rows ?? []) as WeekRow[];
   const latest = all.filter((w) => (w.games?.[0]?.count ?? 0) > 0).at(-1);
+  let previous: { away: string; home: string; line: string | null }[] = [];
 
   if (latest) {
     const label = latest.label ?? `Week ${latest.week}`;
     const { data: existing } = await sb.from("games").select("id,num,away,home,fav,spread,line,result").eq("week_id", latest.id);
+    previous = existing ?? [];
     const games = parseConverter(converter, existing?.length || periodAt(ps, latest.week).games);
     const have = new Map((existing ?? []).map((g) => [key(g), g]));
     const same = existing?.length === games.length && games.every((g) => have.has(key(g)));
@@ -57,7 +59,8 @@ export async function planLinesSync(sb: SupabaseClient, read: TabReader, now = n
       return { action: "conflict", week: latest.week, label, weekId: latest.id, games, message: `The sheet has a different slate than ${label}, which is still open. Replacing it would erase its picks.` };
   }
   const p = periodAt(ps, (latest?.week ?? 0) + 1);
-  const games = parseConverter(converter, p.games);
+  // A short week leaves last week's games in the later columns; they are not part of the new slate.
+  const games = dropCarriedOver(parseConverter(converter, p.games), previous);
   if (games.length < 2) throw new Error("Couldn't find any games on the Converter tab.");
   // Fill the upcoming week if it's already listed. Keep a deadline Brad set by hand when it's within the coming week;
   // otherwise picks lock the Thursday after the lines are posted.
