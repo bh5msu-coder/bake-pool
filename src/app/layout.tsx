@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans, IBM_Plex_Sans_Condensed } from "next/font/google";
+import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/next";
 import "./styles/tokens.css";
 import "./styles/base.css";
@@ -7,9 +7,11 @@ import "./styles/shell.css";
 import "./styles/components.css";
 import "./styles/screens.css";
 
-const plexSans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-plex-sans" });
+// Fonts are files in the repo (IBM Plex, latin, SIL Open Font License), so a build never depends on Google Fonts.
+// plex-sans.woff2 is the variable font: one file covers weights 400 to 600.
+const plexSans = localFont({ src: "./fonts/plex-sans.woff2", weight: "400 600", style: "normal", display: "swap", variable: "--font-plex-sans" });
 // Condensed cut of the same family for every number, title, section header and label.
-const plexCond = IBM_Plex_Sans_Condensed({ subsets: ["latin"], weight: ["600"], variable: "--font-plex-cond" });
+const plexCond = localFont({ src: "./fonts/plex-cond-600.woff2", weight: "600", style: "normal", display: "swap", variable: "--font-plex-cond" });
 
 const PAGE_DARK = "#0a0d12";
 const SPLASH = [[430, 932, 3], [393, 852, 3], [428, 926, 3], [390, 844, 3], [375, 812, 3], [414, 896, 2], [375, 667, 2]] as const;

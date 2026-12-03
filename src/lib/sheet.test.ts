@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { fixtureRaw } from "./fixture";
-import { matchTeam, parseConverter, parseCsv, parseEliminatorTab, parseLine, parsePicksTab, parseSummaryTab, resolveFav } from "./sheet";
+import { dropCarriedOver, matchTeam, parseConverter, parseCsv, parseEliminatorTab, parseLine, parsePicksTab, parseSummaryTab, resolveFav } from "./sheet";
 
 const wk6 = fixtureRaw.weeks.find((w) => w.week === 6)!.games;
 
@@ -130,5 +130,21 @@ describe("the real BAKE sheet", () => {
 
   it("Eliminator: weeks 1-6 voted", () => {
     expect([...parseEliminatorTab(tab("Eliminator")).keys()]).toEqual([1, 2, 3, 4, 5, 6]);
+  });
+});
+
+describe("carried-over games", () => {
+  const g = (num: number, away: string, home: string, line: string) => ({ num, away, home, line });
+  const lastWeek = [g(1, "Duke", "Wake Forest", "WAKE -14.5"), g(2, "USC", "UCLA", "USC -6.5")];
+
+  it("drops last week's leftovers from a short week and renumbers", () => {
+    const sheet = [g(1, "Texas", "Georgia", "GA -9.5"), g(2, "Duke", "Wake Forest", "WAKE -14.5"), g(3, "UCLA", "Indiana", "INDY -13.5"), g(4, "USC", "UCLA", "USC -6.5")];
+    expect(dropCarriedOver(sheet, lastWeek)).toEqual([g(1, "Texas", "Georgia", "GA -9.5"), g(2, "UCLA", "Indiana", "INDY -13.5")]);
+  });
+
+  it("keeps a rematch with a new line, and a full new week", () => {
+    const sheet = [g(1, "Duke", "Wake Forest", "WAKE -3.5"), g(2, "Texas", "Georgia", "GA -9.5")];
+    expect(dropCarriedOver(sheet, lastWeek)).toEqual(sheet);
+    expect(dropCarriedOver(sheet, [])).toEqual(sheet);
   });
 });

@@ -156,6 +156,17 @@ export function parseConverter(grid: Grid, count = GAMES_PER_WEEK): ParsedGame[]
   return games;
 }
 
+/**
+ * Drops games left over from the previous week. John's lines sheet isn't cleared between weeks, so a short week
+ * (24 games) still shows last week's games in the columns after it. A leftover has the same teams and the same line.
+ */
+export function dropCarriedOver<T extends { num: number; away: string; home: string; line: string }>(
+  games: T[], previous: { away: string; home: string; line: string | null }[],
+): T[] {
+  const old = new Set(previous.map((g) => `${g.away}|${g.home}|${g.line ?? ""}`));
+  return games.filter((g) => !old.has(`${g.away}|${g.home}|${g.line}`)).map((g, i) => ({ ...g, num: i + 1 }));
+}
+
 // ---------- history tabs ----------
 
 const PICK_COLS = { away: 0, home: 1, line: 2, brad: 6, andrew: 7, kevin: 8, eric: 9, majority: 10, claude: 11, lock: 12, override: 13, result: 14, league: 34 };
