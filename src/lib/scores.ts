@@ -67,7 +67,7 @@ const NFL_ABBR: Record<string, string> = {
 const NCAA_ALIAS: Record<string, string> = {
   "Miami (FL)": "Miami", Pitt: "Pittsburgh", UNC: "North Carolina", Cal: "California", "Ole Miss": "Ole Miss",
   UConn: "UConn", "NC State": "NC State", USC: "USC", UCF: "UCF", UCLA: "UCLA", UAB: "UAB", UTSA: "UTSA", UTEP: "UTEP",
-  SMU: "SMU", BYU: "BYU", TCU: "TCU", LSU: "LSU", "Central Florida": "UCF",
+  SMU: "SMU", BYU: "BYU", TCU: "TCU", LSU: "LSU", "Central Florida": "UCF", "Appalachian State": "App State",
 };
 
 const norm = (s: string) => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]/g, "");
@@ -136,11 +136,17 @@ export function liveFor(g: Game, m: Matched | null): LiveGame | null {
   };
 }
 
-/** The calendar days (Central time) to fetch for a week: from the day before the deadline through the following Tuesday. */
-export function weekDays(deadlineIso: string): string[] {
+/**
+ * How many days a slate's games are spread over, counted from the day before its deadline. A numbered week is done by
+ * the following Tuesday. Bowl, CFP and Playoff slates run for weeks (the 2026 bowls: Dec 15 to Jan 2), so they get six.
+ */
+export const slateDays = (label?: string | null) => (!label || /^Week \d+$/.test(label) ? 7 : 42);
+
+/** The calendar days (Central time) to fetch for a slate: from the day before the deadline, for `days` days. */
+export function weekDays(deadlineIso: string, days = 7): string[] {
   const out: string[] = [];
   const start = Date.parse(deadlineIso) - 864e5;
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < days; i++) {
     const d = new Date(start + i * 864e5);
     const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
     out.push(parts.replace(/-/g, ""));

@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { loadSeason } from "./data";
 import { sheetsClient, type SheetsClient } from "./google";
 import { labelOf, type Season, type Week } from "./scoring";
+import { slateDays } from "./scores";
 import { parseSummaryTab } from "./sheet";
 import { planCalls, planElim, planPicks } from "./sheetWrite";
 
@@ -35,12 +36,13 @@ export async function pushWeek(sb: SupabaseClient, sheetId: string, weekId: numb
 }
 
 /**
- * Scheduled run: push every week whose deadline passed in the last 9 days.
+ * Scheduled run: push every week whose deadline passed and whose games may still be finishing: 9 days for a numbered
+ * week, longer for a Bowl, CFP or Playoff slate.
  * Safe to repeat: it rewrites the same values, plus any results entered since.
  */
 export async function pushDue(sb: SupabaseClient, sheetId: string, now = Date.now()) {
   const season = await loadSeason(sb);
-  const due = season.weeks.filter((w) => w.deadline && Date.parse(w.deadline) <= now && now - Date.parse(w.deadline) < 9 * 864e5);
+  const due = season.weeks.filter((w) => w.deadline && Date.parse(w.deadline) <= now && now - Date.parse(w.deadline) < (slateDays(labelOf(w)) + 2) * 864e5);
   if (!due.length) return [];
   const client = await sheetsClient(sheetId);
   const out: PushResult[] = [];

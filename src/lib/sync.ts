@@ -2,7 +2,7 @@ import "server-only";
 // Server-side job that reads John's lines from the Google Sheet and writes them to Supabase with the secret key.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { nextDeadline } from "./deadline";
-import { GAMES_PER_WEEK, dropCarriedOver, parseConverter, parseSummaryTab, type ParsedGame, type Period, type TabReader } from "./sheet";
+import { GAMES_PER_WEEK, dropCarriedOver, nextPeriod, parseConverter, parseSummaryTab, type ParsedGame, type Period, type TabReader } from "./sheet";
 
 const key = (g: { away: string; home: string }) => `${g.away}|${g.home}`;
 
@@ -24,26 +24,36 @@ export type LinesPlan =
   | { action: "create"; week: number; label: string; deadline: string; message: string; games: ParsedGame[]; weekId?: number }
   | { action: "conflict"; week: number; label: string; weekId: number; message: string; games: ParsedGame[] };
 
-/** Compares the Converter tab with the latest week and decides what to do. Writes nothing. */
+/**
+ * Compares the Converter tab with the slate it was last synced into and decides what to do. Writes nothing.
+ * Slates don't arrive in Summary order (the Bowl slate is due before Week 15), so "the current slate" is the week whose
+ * lines were synced last, and a new slate goes to the first empty period of its kind.
+ */
 export async function planLinesSync(sb: SupabaseClient, read: TabReader, now = new Date()): Promise<LinesPlan> {
   const season = await currentSeason(sb);
   const [converter, ps, { data: rows }] = await Promise.all([
     read("Converter"), periods(read),
-    sb.from("weeks").select("id,week,label,deadline,games(count)").eq("season", season).order("week"),
+    sb.from("weeks").select("id,week,label,deadline,lines_synced_at,games(count)").eq("season", season).order("week"),
   ]);
-  // Upcoming weeks sit in the table with no games until their lines are posted; compare against the last week that has games.
-  type WeekRow = { id: number; week: number; label: string | null; deadline: string | null; games: { count: number }[] };
+  // Upcoming weeks sit in the table with no games until their lines are posted.
+  type WeekRow = { id: number; week: number; label: string | null; deadline: string | null; lines_synced_at: string | null; games: { count: number }[] };
   const all = (rows ?? []) as WeekRow[];
-  const latest = all.filter((w) => (w.games?.[0]?.count ?? 0) > 0).at(-1);
-  let previous: { away: string; home: string; line: string | null }[] = [];
+  const syncedAt = (w: WeekRow) => (w.lines_synced_at ? Date.parse(w.lines_synced_at) : 0);
+  const withGames = all.filter((w) => (w.games?.[0]?.count ?? 0) > 0).sort((a, b) => syncedAt(a) - syncedAt(b) || a.week - b.week);
+  const latest = withGames.at(-1);
+  // The sheet isn't cleared between slates, so games from the last few slates can still be on it.
+  const recent = withGames.slice(-4);
+  const { data: recentGames } = recent.length
+    ? await sb.from("games").select("id,week_id,num,away,home,fav,spread,line,result").in("week_id", recent.map((w) => w.id))
+    : { data: [] };
+  const existing = (recentGames ?? []).filter((g) => g.week_id === latest?.id);
+  const older = (recentGames ?? []).filter((g) => g.week_id !== latest?.id);
 
   if (latest) {
     const label = latest.label ?? `Week ${latest.week}`;
-    const { data: existing } = await sb.from("games").select("id,num,away,home,fav,spread,line,result").eq("week_id", latest.id);
-    previous = existing ?? [];
-    const games = parseConverter(converter, existing?.length || periodAt(ps, latest.week).games);
-    const have = new Map((existing ?? []).map((g) => [key(g), g]));
-    const same = existing?.length === games.length && games.every((g) => have.has(key(g)));
+    const games = parseConverter(converter, existing.length || periodAt(ps, latest.week).games);
+    const have = new Map(existing.map((g) => [key(g), g]));
+    const same = existing.length === games.length && games.every((g) => have.has(key(g)));
     if (same) {
       const changes = games.flatMap((g) => {
         const old = have.get(key(g))!;
@@ -54,14 +64,22 @@ export async function planLinesSync(sb: SupabaseClient, read: TabReader, now = n
         ? { action: "update", week: latest.week, label, weekId: latest.id, games, changes, message: `${changes.length} line${changes.length > 1 ? "s" : ""} moved for ${label}.` }
         : { action: "none", week: latest.week, label, games, message: `${label} already matches the sheet.` };
     }
+    // The sheet can lag behind the app (a slate loaded by hand): an older slate on it is not a new one.
+    if (dropCarriedOver(games, older).length < 2)
+      return { action: "none", week: latest.week, label, games: [], message: `The sheet still shows an older slate than ${label}.` };
     const open = !latest.deadline || now.getTime() < Date.parse(latest.deadline);
     if (open)
       return { action: "conflict", week: latest.week, label, weekId: latest.id, games, message: `The sheet has a different slate than ${label}, which is still open. Replacing it would erase its picks.` };
   }
-  const p = periodAt(ps, (latest?.week ?? 0) + 1);
-  // A short week leaves last week's games in the later columns; they are not part of the new slate.
-  const games = dropCarriedOver(parseConverter(converter, p.games), previous);
-  if (games.length < 2) throw new Error("Couldn't find any games on the Converter tab.");
+  const college = parseConverter(converter, 1)[0]?.league === "NCAA";
+  const filled = new Set(withGames.map((w) => w.week));
+  const p = nextPeriod(ps, filled, college) ?? periodAt(ps, Math.max(0, ...filled) + 1);
+  // A short week leaves earlier games in the later columns; they are not part of the new slate.
+  const onSheet = parseConverter(converter, p.games);
+  const games = dropCarriedOver(onSheet, recentGames ?? []);
+  if (!onSheet.length) throw new Error("Couldn't find any games on the Converter tab.");
+  if (games.length < 2)
+    return { action: "none", week: latest?.week ?? 0, label: latest?.label ?? "", games: [], message: "No new slate on the sheet yet." };
   // Fill the upcoming week if it's already listed. Keep a deadline Brad set by hand when it's within the coming week;
   // otherwise picks lock the Thursday after the lines are posted.
   const slot = all.find((w) => w.week === p.order);
