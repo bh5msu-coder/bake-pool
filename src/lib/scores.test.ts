@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import events from "@/fixtures/espn-week6.json";
 import { fixtureRaw } from "./fixture";
 import type { Game } from "./scoring";
-import { coverer, liveFor, matchGame, teamMatches, weekDays, type ScoreEvent } from "./scores";
+import { coverer, liveFor, matchGame, slateDays, teamMatches, weekDays, type ScoreEvent } from "./scores";
 
 const evs = events as ScoreEvent[];
 const wk6 = fixtureRaw.weeks.find((w) => w.week === 6)!.games as unknown as Game[];
@@ -55,5 +55,21 @@ describe("elimOutcome", () => {
     expect(elimOutcome("NY Jets", [ev(["NYJ", 20], ["NE", 20])])).toBe("survived");
     expect(elimOutcome("NY Jets", [ev(["NYJ", 3], ["NE", 26], false)])).toBeNull();
     expect(elimOutcome("NY Jets", [ev(["MIA", 3], ["NE", 26])])).toBeNull();
+  });
+});
+
+describe("bowl season", () => {
+  it("covers every bowl day from a Monday Dec 14 lock through Jan 2", () => {
+    const days = weekDays("2026-12-14T20:30:00Z", slateDays("Bowl"));
+    expect(days[0]).toBe("20261213");
+    expect(days).toContain("20261215");
+    expect(days).toContain("20270102");
+    expect(slateDays("Week 15")).toBe(7);
+    expect(slateDays(null)).toBe(7);
+    expect(slateDays("CFP")).toBe(42);
+  });
+  it("matches Appalachian State to ESPN's App State", () => {
+    expect(teamMatches("Appalachian State", "NCAA", { names: ["App State", "App State", "App State Mountaineers", "APP", "Mountaineers"], score: null })).toBe(true);
+    expect(teamMatches("MTSU", "NCAA", { names: ["Middle Tennessee", "MTSU", "Middle Tennessee Blue Raiders", "MTSU", "Blue Raiders"], score: null })).toBe(true);
   });
 });

@@ -14,7 +14,7 @@ export async function GET(req: Request) {
     const { fixtureSeason } = await import("@/lib/fixture");
     const w = fixtureSeason().weeks.find((x) => x.week === Number(q.get("demoWeek")));
     if (!w?.deadline) return NextResponse.json({ games: [] });
-    const live = await liveScores(w.games, w.deadline);
+    const live = await liveScores(w.games, w.deadline, 30, w.label);
     const { adminClient } = await import("@/lib/supabase/server");
     const ats = await atsForGames(adminClient(), 2026, w.games).catch(() => new Map<string, string>());
     const byNum = new Map(w.games.map((g) => [g.num, g]));
@@ -28,7 +28,7 @@ export async function GET(req: Request) {
   const weekId = Number(q.get("weekId"));
   if (!Number.isInteger(weekId)) return NextResponse.json({ error: "Missing weekId." }, { status: 400 });
   const sb = await userClient();
-  const { data: week } = await sb.from("weeks").select("id,deadline").eq("id", weekId).maybeSingle();
+  const { data: week } = await sb.from("weeks").select("id,label,deadline").eq("id", weekId).maybeSingle();
   if (!week) return NextResponse.json({ error: "Not found." }, { status: 404 });
   if (!week.deadline) return NextResponse.json({ games: [] });
   const { data: rows } = await sb.from("games").select("num,league,away,home,fav,spread,line,result").eq("week_id", weekId);
@@ -36,7 +36,7 @@ export async function GET(req: Request) {
   try {
     const { data: setting } = await sb.from("settings").select("value").eq("key", "season").maybeSingle();
     const [live, ats] = await Promise.all([
-      liveScores(games, week.deadline),
+      liveScores(games, week.deadline, 30, week.label as string | null),
       atsForGames(sb, Number(setting?.value ?? new Date().getFullYear()), games).catch(() => new Map<string, string>()),
     ]);
     const byNum = new Map(games.map((g) => [g.num, g]));

@@ -4,23 +4,36 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { pushDue } from "./push";
 import type { FinalGame } from "./resultNotes";
 import { elimTeam, type Game } from "./scoring";
-import { elimOutcome, fetchScoreboard, liveFor, matchGame, weekDays, type League, type LiveGame, type ScoreEvent } from "./scores";
+import { elimOutcome, fetchScoreboard, liveFor, matchGame, slateDays, weekDays, type League, type LiveGame, type ScoreEvent } from "./scores";
 
-async function eventsFor(games: Pick<Game, "league">[], deadline: string, revalidate: number) {
+/** True for a scoreboard day (yyyymmdd) from three days ago through tomorrow: the only days whose scores can still change. */
+export const isRecentDay = (yyyymmdd: string, now: number) => {
+  const day = Date.UTC(+yyyymmdd.slice(0, 4), +yyyymmdd.slice(4, 6) - 1, +yyyymmdd.slice(6, 8));
+  return day - now <= 1.5 * 864e5 && now - day <= 3.5 * 864e5;
+};
+
+/**
+ * ESPN's scoreboards for a slate's days. A numbered week is 7 days, all fetched fresh. A Bowl, CFP or Playoff slate is
+ * 42 days: grading (revalidate 0) only asks for the recent days, and the live view keeps the other days for an hour.
+ */
+async function eventsFor(games: Pick<Game, "league">[], deadline: string, revalidate: number, label?: string | null, now = Date.now()) {
   const leagues = [...new Set(games.map((g) => g.league))] as League[];
-  const days = weekDays(deadline);
-  const lists = await Promise.all(leagues.flatMap((l) => days.map((d) => fetchScoreboard(l, d, revalidate).catch(() => [] as ScoreEvent[]))));
+  const span = slateDays(label);
+  let days = weekDays(deadline, span);
+  if (span > 7 && revalidate === 0) days = days.filter((d) => isRecentDay(d, now));
+  const fresh = (d: string) => (span > 7 && !isRecentDay(d, now) ? 3600 : revalidate);
+  const lists = await Promise.all(leagues.flatMap((l) => days.map((d) => fetchScoreboard(l, d, fresh(d)).catch(() => [] as ScoreEvent[]))));
   return lists.flat();
 }
 
-export async function liveScores(games: Game[], deadline: string, revalidate = 30): Promise<LiveGame[]> {
-  const events = await eventsFor(games, deadline, revalidate);
+export async function liveScores(games: Game[], deadline: string, revalidate = 30, label?: string | null): Promise<LiveGame[]> {
+  const events = await eventsFor(games, deadline, revalidate, label);
   return games.flatMap((g) => { const l = liveFor(g, matchGame(g, events)); return l ? [l] : []; });
 }
 
-/** Weeks whose games are being played now: from a day before the deadline to 8 days after. */
-const inWindow = (deadline: string | null, now: number) =>
-  !!deadline && now >= Date.parse(deadline) - 864e5 && now <= Date.parse(deadline) + 8 * 864e5;
+/** Slates whose games are being played now: from a day before the deadline until a day after the slate's last day. */
+export const inWindow = (deadline: string | null, now: number, label?: string | null) =>
+  !!deadline && now >= Date.parse(deadline) - 864e5 && now <= Date.parse(deadline) + (slateDays(label) + 1) * 864e5;
 
 /**
  * Records the cover winner for every finished game that has no result yet.
@@ -31,12 +44,12 @@ export async function gradeFinals(sb: SupabaseClient, now = Date.now()) {
   if (error) throw new Error(error.message);
   const report: { week: string; graded: string[]; unmatched: string[] }[] = [];
   const finals: FinalGame[] = []; // games graded on this run, for "final score" notifications
-  for (const w of (weeks ?? []).filter((x) => inWindow(x.deadline, now))) {
+  for (const w of (weeks ?? []).filter((x) => inWindow(x.deadline, now, x.label))) {
     const { data: rows } = await sb.from("games").select("id,num,league,away,home,fav,spread,line,result").eq("week_id", w.id);
     const games = (rows ?? []).map((r) => ({ ...r, spread: Number(r.spread), picks: {} })) as (Game & { id: number })[];
     const open = games.filter((g) => !g.result);
     if (!open.length) continue;
-    const events = await eventsFor(open, w.deadline!, 0);
+    const events = await eventsFor(open, w.deadline!, 0, w.label, now);
     const graded: string[] = [], unmatched: string[] = [];
     for (const g of open) {
       const m = matchGame(g, events);
@@ -52,7 +65,7 @@ export async function gradeFinals(sb: SupabaseClient, now = Date.now()) {
     }
     report.push({ week: w.label ?? `Week ${w.week}`, graded, unmatched });
   }
-  const elim = await gradeElim(sb, (weeks ?? []).filter((x) => inWindow(x.deadline, now) && Date.parse(x.deadline!) <= now));
+  const elim = await gradeElim(sb, (weeks ?? []).filter((x) => inWindow(x.deadline, now, x.label) && Date.parse(x.deadline!) <= now));
   const changed = report.some((r) => r.graded.length) || elim.length > 0;
   const pushed = changed && process.env.GOOGLE_SERVICE_ACCOUNT_KEY && process.env.SHEET_ID
     ? await pushDue(sb, process.env.SHEET_ID).then((p) => p.map((x) => `${x.week}: ${x.cells} cells`)).catch((e: Error) => e.message)
@@ -77,7 +90,7 @@ async function gradeElim(sb: SupabaseClient, weeks: { id: number; week: number; 
     const picks = Object.fromEntries((votes ?? []).filter((v) => v.week_id === w.id).map((v) => [v.player_id, v.team]));
     const team = elimTeam({ picks, override: ew?.override_team ?? null }, humanIds);
     if (!team) continue;
-    const outcome = elimOutcome(team, await eventsFor([{ league: "NFL" }], w.deadline!, 0));
+    const outcome = elimOutcome(team, await eventsFor([{ league: "NFL" }], w.deadline!, 0, w.label));
     if (!outcome) continue;
     const { error } = await sb.from("elim_weeks").upsert({ week_id: w.id, outcome });
     if (!error) done.push(`${w.label ?? `Week ${w.week}`}: ${team} → ${outcome}`);

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { fixtureRaw } from "./fixture";
-import { dropCarriedOver, matchTeam, parseConverter, parseCsv, parseEliminatorTab, parseLine, parsePicksTab, parseSummaryTab, resolveFav } from "./sheet";
+import { dropCarriedOver, matchTeam, nextPeriod, parseConverter, parseCsv, parseEliminatorTab, parseLine, parsePicksTab, parseSummaryTab, resolveFav } from "./sheet";
 
 const wk6 = fixtureRaw.weeks.find((w) => w.week === 6)!.games;
 
@@ -146,5 +146,21 @@ describe("carried-over games", () => {
     const sheet = [g(1, "Duke", "Wake Forest", "WAKE -3.5"), g(2, "Texas", "Georgia", "GA -9.5")];
     expect(dropCarriedOver(sheet, lastWeek)).toEqual(sheet);
     expect(dropCarriedOver(sheet, [])).toEqual(sheet);
+  });
+});
+
+describe("where a new slate goes", () => {
+  const ps = ["Week 14", "Week 15", "Bowl", "Week 16", "Week 17", "Week 18", "CFP", "Playoffs"].map((label, i) => ({ order: i + 14, label, games: 16, winnings: 0 }));
+  it("puts the all-college bowl slate in Bowl even though Week 15 is still empty", () => {
+    expect(nextPeriod(ps, new Set([14]), true)?.label).toBe("Bowl");
+  });
+  it("puts the next NFL slate in Week 15 after the Bowl is filled, then Week 16", () => {
+    expect(nextPeriod(ps, new Set([14, 16]), false)?.label).toBe("Week 15");
+    expect(nextPeriod(ps, new Set([14, 15, 16]), false)?.label).toBe("Week 16");
+  });
+  it("keeps CFP for a college slate and Playoffs for an NFL one", () => {
+    expect(nextPeriod(ps, new Set([14, 15, 16, 17, 18, 19]), true)?.label).toBe("CFP");
+    expect(nextPeriod(ps, new Set([14, 15, 16, 17, 18, 19]), false)?.label).toBe("Playoffs");
+    expect(nextPeriod(ps, new Set(ps.map((p) => p.order)), false)).toBeUndefined();
   });
 });

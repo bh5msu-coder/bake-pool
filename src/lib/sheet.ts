@@ -167,6 +167,14 @@ export function dropCarriedOver<T extends { num: number; away: string; home: str
   return games.filter((g) => !old.has(`${g.away}|${g.home}|${g.line}`)).map((g, i) => ({ ...g, num: i + 1 }));
 }
 
+/**
+ * The empty period a new slate belongs to. Slates don't post in Summary order: the Bowl slate is due before Week 15.
+ * A Bowl or CFP slate is all college games; every other slate opens with NFL games.
+ */
+export function nextPeriod(periods: Period[], filled: Set<number>, college: boolean): Period | undefined {
+  return periods.find((p) => !filled.has(p.order) && /^(Bowl|CFP)$/.test(p.label) === college);
+}
+
 // ---------- history tabs ----------
 
 const PICK_COLS = { away: 0, home: 1, line: 2, brad: 6, andrew: 7, kevin: 8, eric: 9, majority: 10, claude: 11, lock: 12, override: 13, result: 14, league: 34 };
