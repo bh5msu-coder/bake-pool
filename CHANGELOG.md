@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.22.1 — 2026-12-15 · Lock times from THE POOL's Schedule tab
+- **Each open slate locks at the pool's own Due time** (the Schedule tab, Eastern), set by the daily games check.
+  The app's weekly estimate was Thursday 2:30 PM Central, half an hour after the pool's 3:00 PM Eastern deadline.
+
 ## 0.22.0 — 2026-12-15 · Games fill themselves from THE POOL sheet
 - **Each open slate's games now come from THE POOL sheet itself.** The Schedule tab says which slates are on the
   clock; each slate's Admin tab lists the games. The check runs once a day at 8 AM Eastern (it was every

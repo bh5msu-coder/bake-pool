@@ -20,7 +20,7 @@ export interface SlotPlan {
   remove: { id: number; num: number; game: string }[];
   /** Same, but someone has picked them or they're graded: left alone and reported. */
   kept: string[];
-  /** A new lock time, when the slate has none or its last one has passed (a new round). */
+  /** A new lock time, when the app's differs from the Schedule tab's Due time for the slate (or round) on the clock. */
   deadline?: string;
   sheet: GamesPlan | null;
 }
@@ -38,7 +38,7 @@ export function planSlot(a: {
   slot: Slot; source: ParsedGame[]; week?: AppWeek; existing: AppGame[]; others: { away: string; home: string; line: string }[];
   picksTab?: Grid; period?: Period; now: number;
 }): SlotPlan {
-  const { slot, source, week, existing, now } = a;
+  const { slot, source, week, existing } = a;
   const base: SlotPlan = { label: slot.label, tab: slot.tab, round: slot.round, status: "skip", message: "", weekId: week?.id, insert: [], update: [], remove: [], kept: [], sheet: null };
   const what = slot.round ? `${slot.label} (${slot.round})` : slot.label;
   if (!source.length) return { ...base, message: `${what}: no games on the ${slot.tab} tab yet.` };
@@ -65,8 +65,8 @@ export function planSlot(a: {
     return old && !old.result && (old.line !== g.line || Number(old.spread) !== g.spread || old.fav !== g.fav)
       ? [{ id: old.id, num: old.num, from: old.line, to: g.line, fav: g.fav, spread: g.spread }] : [];
   });
-  const lockPassed = !week.deadline || Date.parse(week.deadline) <= now;
-  const deadline = lockPassed ? new Date(slot.due).toISOString() : undefined;
+  // The Schedule tab is the pool's own deadline, so it always wins (the weekly estimate is half an hour later).
+  const deadline = !week.deadline || Date.parse(week.deadline) !== slot.due ? new Date(slot.due).toISOString() : undefined;
   const sheet = a.picksTab && a.period ? planGames(a.picksTab, a.period, source) : null;
 
   const plan: SlotPlan = { ...base, status: "ok", insert, update, remove, kept, deadline, sheet };
