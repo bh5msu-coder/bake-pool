@@ -2,13 +2,17 @@
 // (public link) or from a folder of CSV exports (one file per tab).
 //
 //   npm run sheet -- lines [--csv <dir>] [--apply]
+//   npm run sheet -- pool [--apply]       fill the open slates from John's main pool sheet (THE POOL); the entry
+//                                         sheet itself is only written by the deployed app, which holds the Google key
 //   npm run sheet -- schedule [--apply]   list the rest of the season (Summary tab) as upcoming weeks
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
 import { estimateDeadline } from "../src/lib/deadline";
-import { parseCsv, parseSummaryTab, publicSheet, type TabReader } from "../src/lib/sheet";
+import { fetchRange, parseCsv, parseSummaryTab, publicSheet, type TabReader } from "../src/lib/sheet";
 import { applyLinesSync, planLinesSync } from "../src/lib/sync";
+import { applyPoolSync, planPoolSync } from "../src/lib/poolSync";
+import { LEAGUE_SHEET } from "../src/lib/leagueData";
 
 const [cmd, ...rest] = process.argv.slice(2);
 const csv = rest.includes("--csv") ? rest[rest.indexOf("--csv") + 1] : null;
@@ -29,6 +33,21 @@ if (cmd === "lines") {
     await applyLinesSync(sb, plan);
     console.log("applied");
   }
+} else if (cmd === "pool") {
+  const poolId = LEAGUE_SHEET;
+  const plans = await planPoolSync(sb, publicSheet(poolId), read, new Date(), () => fetchRange(poolId, "Team List", "A1:D400"));
+  if (!plans.length) console.log("No slate is open for picks on the Schedule tab.");
+  for (const p of plans) {
+    console.log(p.message);
+    for (const g of p.remove) console.log(`  - G${g.num} ${g.game}`);
+    for (const g of p.insert) console.log(`  + G${g.num} ${g.league.padEnd(4)} ${g.away} at ${g.home} · ${g.line}`);
+    for (const u of p.update) console.log(`  ~ G${u.num}: ${u.from} -> ${u.to}`);
+    for (const w of p.sheet?.writes ?? []) console.log(`  sheet ${w.range} = ${w.values[0].join(" | ")}`);
+  }
+  if (rest.includes("--apply")) {
+    await applyPoolSync(sb, plans);
+    console.log("applied to the app (the entry sheet is filled by the deployed app's next run)");
+  }
 } else if (cmd === "schedule") {
   const { data: setting } = await sb.from("settings").select("value").eq("key", "season").single();
   const season = Number(setting!.value);
@@ -45,5 +64,5 @@ if (cmd === "lines") {
     console.log(`added ${add.length} upcoming weeks`);
   }
 } else {
-  console.log("Usage: npm run sheet -- lines [--csv <dir>] [--apply] | schedule [--apply]");
+  console.log("Usage: npm run sheet -- lines [--csv <dir>] [--apply] | pool [--apply] | schedule [--apply]");
 }

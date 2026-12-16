@@ -129,10 +129,24 @@ Writing needs a Google service account ("robot account"):
 League tab for the entry `LEAGUE_ENTRY` (default `BAKE`): standings, money, elimination and a 5,000-run Monte Carlo
 of the championship. Parsing and the simulator live in `src/lib/league.ts` (tested against a CSV export of the real sheet).
 
+## Weekly games (lines sync)
+
+`/api/lines/sync` (Supabase timer `lines-sync`, every 30 minutes) fills each slate that is open for picks:
+- **Which slates:** THE POOL sheet's **Schedule** tab. A slate is on the clock from its Open date until its Due time
+  (Eastern). Two can be open at once (Week 15 and the CFP first round); each playoff round is a row of its own.
+- **Which games:** the slate's Admin tab on THE POOL sheet (`15-Admin`, `B-Admin`, `CFP-Admin`, `P-Admin`): the Away,
+  Home, Favorite, Line and NCAA/NFL rows, one game per column. No tab or no games means "not posted yet".
+- **Where they go:** the app's week of the same name (new games added, moved lines updated, games nobody has picked
+  that aren't on the pool sheet removed) and the entry sheet's Picks tab, columns A to C of the slate's rows. Nothing
+  on the sheet is ever cleared, and a game someone has picked is never removed.
+- `GET /api/lines/sync?dry=1` (with the cron bearer) reports what would change and writes nothing.
+- `LINES_SOURCE=converter` switches back to the old source, the entry sheet's Converter tab.
+
 ## Command-line jobs
 
 ```bash
-npm run sheet -- lines                        # preview the lines sync
+npm run sheet -- pool                         # preview the weekly games fill from THE POOL sheet (--apply: app only)
+npm run sheet -- lines                        # preview the old Converter-tab lines sync
 npm run sheet -- lines --apply                # apply it
 npm run sheet -- lines --csv path/to/csvs     # same, from CSV exports named Converter.csv, Summary.csv
 ```
