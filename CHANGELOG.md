@@ -2,8 +2,8 @@
 
 ## 0.22.0 — 2026-12-15 · Games fill themselves from THE POOL sheet
 - **Each open slate's games now come from THE POOL sheet itself.** The Schedule tab says which slates are on the
-  clock; each slate's Admin tab lists the games. The check runs every 30 minutes, so a slate posted Tuesday morning
-  is in the app and on the entry sheet's Picks tab within the half hour. Nobody types games in.
+  clock; each slate's Admin tab lists the games. The check runs once a day at 8 AM Eastern (it was every
+  30 minutes); the admin Refresh lines button runs it on demand. Nobody types games in.
 - **Two slates at once work.** Week 15 and the CFP first round open the same day; the Converter tab could only hold
   one, which filed bowl games under CFP and left Week 15 empty.
 - **Later playoff rounds are added to their slate**, after the games already there, with the round's lock time.

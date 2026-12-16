@@ -34,8 +34,7 @@ async function poolSync(apply: boolean) {
 }
 
 // Scheduled: pull the Converter tab and apply safe changes (new week, moved lines). Never replaces an open week.
-// The Supabase timer calls this every 30 minutes with ?push=0 (lines only); the daily Vercel cron calls it without,
-// which also repeats the sheet write-back as a safety net.
+// The daily Vercel cron calls this once a day; it also repeats the sheet write-back as a safety net. ?push=0 skips that.
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
   if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`)

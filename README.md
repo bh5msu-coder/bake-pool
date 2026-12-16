@@ -131,7 +131,8 @@ of the championship. Parsing and the simulator live in `src/lib/league.ts` (test
 
 ## Weekly games (lines sync)
 
-`/api/lines/sync` (Supabase timer `lines-sync`, every 30 minutes) fills each slate that is open for picks:
+`/api/lines/sync` runs once a day (the Vercel cron in `vercel.json`, 13:00 UTC: 8 AM Eastern in winter) and fills each
+slate that is open for picks. The admin **Refresh lines** button runs the same check on demand.
 - **Which slates:** THE POOL sheet's **Schedule** tab. A slate is on the clock from its Open date until its Due time
   (Eastern). Two can be open at once (Week 15 and the CFP first round); each playoff round is a row of its own.
 - **Which games:** the slate's Admin tab on THE POOL sheet (`15-Admin`, `B-Admin`, `CFP-Admin`, `P-Admin`): the Away,
