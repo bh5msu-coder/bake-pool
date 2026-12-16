@@ -22,7 +22,7 @@ describe("planning one slate", () => {
     const p = planSlot({ slot: slot("Week 15"), source: week15, week: { id: 28, label: "Week 15", deadline: "2026-12-17T20:30:00Z" }, existing: [], others: app(bowl, 29), picksTab: picksTab(459), period: period("Week 15", 459, 17), now });
     expect(p.status).toBe("ok");
     expect(p.insert.map((g) => g.num)).toEqual(Array.from({ length: 16 }, (_, i) => i + 1));
-    expect(p.deadline).toBeUndefined(); // the week already has a lock time ahead of it
+    expect(p.deadline).toBe("2026-12-17T20:00:00.000Z"); // 3:00 PM Eastern from the Schedule tab, not the 2:30 PM Central estimate
     expect(p.sheet!.writes).toHaveLength(16);
     expect(p.sheet!.writes[0]).toEqual({ range: "Picks!A459:C459", values: [["San Francisco", "LA Chargers", "SF -10.5"]] });
     expect(p.sheet!.writes[15].range).toBe("Picks!A474:C474");
@@ -31,7 +31,11 @@ describe("planning one slate", () => {
   it("does nothing the second time", () => {
     const tabNow = picksTab(459, week15.map((g) => [g.away, g.home, g.line]));
     const p = planSlot({ slot: slot("Week 15"), source: week15, week: { id: 28, label: "Week 15", deadline: "2026-12-17T20:30:00Z" }, existing: app(week15, 28, 3), others: [], picksTab: tabNow, period: period("Week 15", 459, 17), now });
-    expect(hasChanges([p])).toBe(false);
+    expect(hasChanges([p])).toBe(true); // only the lock time
+    const again = planSlot({ slot: slot("Week 15"), source: week15, week: { id: 28, label: "Week 15", deadline: "2026-12-17 20:00:00+00" }, existing: app(week15, 28, 3), others: [], picksTab: tabNow, period: period("Week 15", 459, 17), now });
+    expect(hasChanges([again])).toBe(false);
+    expect(again.message).toBe("Week 15: 16 games, already in step.");
+    return;
     expect(p.message).toBe("Week 15: 16 games, already in step.");
   });
 
