@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.22.0 — 2026-12-15 · Games fill themselves from THE POOL sheet
+- **Each open slate's games now come from THE POOL sheet itself.** The Schedule tab says which slates are on the
+  clock; each slate's Admin tab lists the games. The check runs once a day at 8 AM Eastern (it was every
+  30 minutes); the admin Refresh lines button runs it on demand. Nobody types games in.
+- **Two slates at once work.** Week 15 and the CFP first round open the same day; the Converter tab could only hold
+  one, which filed bowl games under CFP and left Week 15 empty.
+- **Later playoff rounds are added to their slate**, after the games already there, with the round's lock time.
+- **Safe by design:** a game someone has picked is never removed, nothing on the sheet is cleared, and nothing is
+  written when the Summary tab's row numbers don't line up with the Picks tab.
+
 ## 0.21.1 — 2026-11-14 · Team names stay whole
 - **Live cards no longer split a name mid-word** ("Kentuck / y"). The team name has its own line, the picker chips
   sit under it, and the score and spread keep their own columns.

@@ -64,6 +64,18 @@ export async function fetchTab(sheetId: string, tab: string, gid?: string, init?
   return parseCsv(await res.text());
 }
 
+/**
+ * Reads a range of a tab by name through Google's "gviz" link, which also reaches hidden tabs (the export link
+ * above only knows visible ones). It answers with the sheet's first tab when the name doesn't exist, so only use it
+ * for a tab whose contents the caller can recognise.
+ */
+export async function fetchRange(sheetId: string, tab: string, range: string, init?: RequestInit): Promise<Grid> {
+  const q = new URLSearchParams({ tqx: "out:csv", sheet: tab, range, headers: "0" });
+  const res = await fetch(`${base(sheetId)}/gviz/tq?${q}`, { cache: "no-store", ...init });
+  if (!res.ok || !(res.headers.get("content-type") ?? "").includes("csv")) throw new Error(`Google Sheets returned ${res.status} for tab "${tab}".`);
+  return parseCsv(await res.text());
+}
+
 export function parseCsv(text: string): Grid {
   const out = Papa.parse<string[]>(text, { skipEmptyLines: false });
   return out.data.map((r) => r.map((c) => (c ?? "").trim()));
