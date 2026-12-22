@@ -51,7 +51,9 @@
   --ink: #0b0f14; --muted: #46505c; --faint: #5d6774; --rule: #e2e6ec; --axis: #bcc4ce;
   --ring: rgba(11, 15, 20, .10); --control-line: #7b8490;
   --edge: 0 0 #0000;
-  --shadow-card: 0 1px 3px rgba(11, 15, 20, .06); --shadow-pop: 0 12px 32px rgba(11, 15, 20, .18); --shadow-tip: 0 8px 24px rgba(11, 15, 20, .12);
+  --shadow-card: 0 1px 2px rgba(11, 15, 20, .05), 0 2px 4px rgba(11, 15, 20, .04), 0 8px 16px rgba(11, 15, 20, .04);
+  --shadow-pop: 0 2px 4px rgba(11, 15, 20, .06), 0 8px 16px rgba(11, 15, 20, .08), 0 16px 32px rgba(11, 15, 20, .10);
+  --shadow-tip: 0 1px 2px rgba(11, 15, 20, .05), 0 4px 8px rgba(11, 15, 20, .06), 0 8px 24px rgba(11, 15, 20, .08);
   --scrim: rgba(11, 15, 20, .45); --shade: rgba(11, 15, 20, .14);
   --accent: #1560d4; --accent-ink: #ffffff; --accent-soft: #e1ecfc;
   --signal: #8a5a00; --signal-soft: #fdf0d5;

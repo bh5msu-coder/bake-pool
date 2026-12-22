@@ -89,7 +89,8 @@ export function StatsTab() {
         </div></div>
       </div>
       {!games.length ? (
-        <div className="empty"><b>No graded games here</b>Try another season or league.</div>
+        <div className="empty"><b>No graded games here</b>Try another season or league.
+          <div><button className="btn" onClick={() => { setSea("all"); setLg("all"); }}>Show all seasons and leagues</button></div></div>
       ) : (
         <div className="dash">
           {sub === "overview" && <Overview games={games} who={who} scope={scope} />}
@@ -142,7 +143,7 @@ function Overview({ games, who, scope }: P) {
           return (
             <div className="lb" key={x.id}>
               <span className="rk" style={{ color: "var(--faint)", fontSize: "var(--t-sec)" }}>{x.id === SUBMITTED.id ? "" : i + 1}</span>
-              <span className="nm"><i className="dot" style={cvar(x.id)} /><span>{x.name}<small>{x.yrs.length > 1 ? `${x.yrs.length} seasons` : x.yrs[0]} · {n(x.r)} picks{thin(x.r)}</small></span></span>
+              <span className="nm"><i className="dot" style={cvar(x.id)} /><span>{x.name}<small><span className="hide-s">{x.yrs.length > 1 ? `${x.yrs.length} seasons` : x.yrs[0]} · </span>{n(x.r).toLocaleString()} picks{thin(x.r)}</small></span></span>
               <span className="num strong">{fmtRec(x.r)}</span>
               <span className="num">{fmtPct(x.r)}</span>
               <span className={`num hide-s ${edge >= 0 ? "pos" : "neg"}`}>{edge > 0 ? "+" : ""}{edge} pts</span>

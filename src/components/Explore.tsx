@@ -117,7 +117,8 @@ export function ExploreView() {
                 </span>
               </button>
             ))}
-            {!rows.length && <div className="empty"><b>No games match</b>Loosen a filter.</div>}
+            {!rows.length && <div className="empty"><b>No games match</b>Loosen a filter.
+              <div><button className="btn" onClick={() => setFilter(emptyFilter(F.picker))}>Clear filters</button></div></div>}
           </div>
         </div>
       </div>

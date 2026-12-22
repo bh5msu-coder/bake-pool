@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.22.2 — 2026-12-22 · Polish pass
+- **The live dot no longer pulses.** It is a still green dot, and the week's summary line shows when scores were last
+  updated.
+- **Empty screens offer the next step:** Finish my picks, Review all games, Clear filters, Show all seasons and
+  leagues, Try again, Go to this week's picks, and Open the menu for the admin when lines are missing.
+- **All-time leaderboard on phones:** the line under each name fits on one row (pick count only, with a comma).
+- **Data tables right-align their numbers**, headers included.
+- **Light theme:** cards, sheets and tooltips use three soft shadows in place of one.
+
 ## 0.22.1 — 2026-12-15 · Lock times from THE POOL's Schedule tab
 - **Each open slate locks at the pool's own Due time** (the Schedule tab, Eastern), set by the daily games check.
   The app's weekly estimate was Thursday 2:30 PM Central, half an hour after the pool's 3:00 PM Eastern deadline.

@@ -46,9 +46,9 @@ function sections(games: Game[], live: LiveMap): Section[] {
 }
 
 export function WeekTab() {
-  const { season, me, isAdmin, demo, weekIdx, reload, toast } = useApp();
+  const { season, me, isAdmin, demo, weekIdx, reload, toast, setMenu } = useApp();
   const week = season.weeks[weekIdx];
-  const { live } = useLive(week, demo);
+  const { live, updatedAt } = useLive(week, demo);
   const [as, setAs] = useState(me);
   const [show, setShow] = useState<Show>("all");
   // "To pick" holds on to the games that were blank when it was chosen, so a row doesn't vanish the moment you pick it.
@@ -109,6 +109,7 @@ export function WeekTab() {
       <Header title="This week" right={nav} />
       <main className="wrap"><div className="empty"><b>No lines yet</b>
         {isAdmin ? "Open the menu and tap Refresh lines to pull this week from the sheet." : "Brad will load this week's lines from John's sheet soon."}
+        {isAdmin && <div><button className="btn" onClick={() => setMenu(true)}>Open the menu</button></div>}
       </div></main>
     </>);
   }
@@ -147,7 +148,7 @@ export function WeekTab() {
     </div>
   ) : (playing > 0 || (!final && graded)) ? (
     <div className="summary">
-      {playing > 0 && <span><span className="live-dot" />{playing} live · records include who&apos;s covering now</span>}
+      {playing > 0 && <span><span className="live-dot" />{playing} live{updatedAt ? ` · updated ${timeFmt.format(updatedAt)}` : ""} · records include who&apos;s covering now</span>}
       {!playing && <span className="q">{proj.filter((g) => g.result).length}/{week.games.length} games done</span>}
     </div>
   ) : undefined;
@@ -222,7 +223,8 @@ export function WeekTab() {
                 <LockButton week={week} as={as} />
               </div>
             )}
-            {!filtered.length && <div className="empty"><b>{view === "todo" ? "All picked" : "Nothing here"}</b>{view === "todo" ? "Every game has your pick. Tap All games to review or change them." : "No 2-2 splits this week."}</div>}
+            {!filtered.length && <div className="empty"><b>{view === "todo" ? "All picked" : "Nothing here"}</b>{view === "todo" ? "Every game has your pick." : "No 2-2 splits this week."}
+              <div><button className="btn" onClick={() => pickShow("all")}>{view === "todo" ? "Review all games" : "Show all games"}</button></div></div>}
           </section>}
           {!open && graded && <div className="mob-only card gap-b"><WeekStandings week={week} games={proj} /></div>}
           <div className="mob-only gap-b"><EntryLinesButton week={week} onOpen={() => setLines(true)} /></div>

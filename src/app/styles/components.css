@@ -74,7 +74,7 @@ select.btn { display: inline-block; }
 .tag.win, .tag.live { background: var(--win-soft); color: var(--win); }
 .tag.loss { background: var(--loss-soft); color: var(--loss); }
 .tag.accent { background: var(--accent-soft); color: var(--accent); }
-.live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--win-fill); box-shadow: 0 0 0 3px color-mix(in srgb, var(--win-fill) 25%, transparent); display: inline-block; flex: none; animation: pulse 1.6s ease-in-out infinite; margin-inline: var(--sp-1) var(--sp-2); }
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--win-fill); box-shadow: 0 0 0 3px color-mix(in srgb, var(--win-fill) 25%, transparent); display: inline-block; flex: none; margin-inline: var(--sp-1) var(--sp-2); }
 /* A person: initial on their colour. Text never wears a player colour; a dot sits beside ink text instead. */
 .chip {
   font: 600 var(--t-meta)/24px var(--body); min-width: 24px; height: 24px; padding: 0 var(--sp-1); text-align: center;
@@ -92,6 +92,7 @@ select.btn { display: inline-block; }
 .ok-note { color: var(--win); background: var(--win-soft); }
 .on-note { font: 500 var(--t-sec)/1.5 var(--body); color: var(--win); }
 .empty { text-align: center; padding: var(--sp-12) var(--sp-4); color: var(--muted); font-size: var(--t-sec); }
+.empty .btn { margin-top: var(--sp-4); }
 .empty b { display: block; font: 600 var(--t-h3)/1.2 var(--display); color: var(--ink); margin-bottom: var(--sp-2); }
 .confirm-body { font-size: var(--t-body); line-height: 1.5; color: var(--muted); margin: var(--sp-1) 0 var(--sp-4); }
 
@@ -125,9 +126,10 @@ select.btn { display: inline-block; }
 .kv .lab small, .kv .note { font-size: var(--t-sec); color: var(--faint); }
 .kv .none { color: var(--faint); }
 .grid { width: 100%; border-collapse: collapse; font: 400 var(--t-sec)/1.4 var(--body); font-variant-numeric: tabular-nums; }
-.grid th { font: var(--label); letter-spacing: var(--label-track); text-transform: uppercase; color: var(--faint); text-align: center; padding: var(--sp-2) var(--sp-1); white-space: nowrap; }
-.grid td { text-align: center; padding: var(--sp-2) var(--sp-1); border-top: 1px solid var(--rule); white-space: nowrap; }
-.grid td:first-child, .grid th:first-child { text-align: left; }
+.grid th { font: var(--label); letter-spacing: var(--label-track); text-transform: uppercase; color: var(--faint); text-align: right; padding: var(--sp-2); white-space: nowrap; }
+.grid td { text-align: right; padding: var(--sp-2); border-top: 1px solid var(--rule); white-space: nowrap; }
+.grid td:first-child, .grid th:first-child { text-align: left; padding-left: 0; }
+.grid td:last-child, .grid th:last-child { padding-right: 0; }
 .grid .best { color: var(--win); font-weight: 600; }
 /* Wide tables: the first column stays put and a shadow hints there's more to the right. */
 .tablewrap {
