@@ -15,7 +15,7 @@ import { usd } from "@/lib/format";
 type Sub = "standings" | "compare" | "matchups" | "breakdowns";
 
 export function PoolTab() {
-  const { season, me } = useApp();
+  const { season, me, setTab } = useApp();
   const [sub, setSub] = useSub<Sub>("pool");
   const ids = humans(season.players).map((p) => p.id);
   const done = season.weeks.flatMap((w) => w.games).filter((g) => g.result);
@@ -24,7 +24,8 @@ export function PoolTab() {
   if (!done.length) {
     return (<>
       <Header title="Pool" sub="Standings & stats" />
-      <main className="wrap"><div className="empty"><b>No results yet</b>Standings appear once the first games are graded.</div></main>
+      <main className="wrap"><div className="empty"><b>No results yet</b>Standings appear once the first games are graded.
+        <div><button className="btn" onClick={() => setTab("week")}>Go to this week&apos;s picks</button></div></div></main>
     </>);
   }
 

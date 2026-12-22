@@ -9,9 +9,11 @@ import { Sheet } from "./ui";
 import { projected, type LiveMap } from "./useLive";
 
 export function EntrySheet({ week, live, onClose }: { week: Week; live: LiveMap; onClose(): void }) {
-  const { season, isAdmin, toast } = useApp();
+  const { season, me, isAdmin, toast } = useApp();
   const ids = humans(season.players).map((p) => p.id);
   const shown = revealed(week, season.players);
+  // Only someone who still owes picks on an open week gets the nudge back to the board.
+  const left = ids.includes(me) && !week.locks?.includes(me) ? week.games.filter((g) => !g.picks[me]).length : 0;
   const proj = projected(week, live);
 
   const rows = week.games.map((g) => {
@@ -47,6 +49,7 @@ export function EntrySheet({ week, live, onClose }: { week: Week; live: LiveMap;
         <div className="empty"><b>Hidden until everyone locks</b>
           The entry is built from everyone&apos;s picks, so it shows once all four have locked or the {week.deadline ? "2:30 PM" : ""} lock passes.
           {(week.locks?.length ?? 0) > 0 && ` ${week.locks!.length} of ${ids.length} have locked.`}
+          {left > 0 && <div><button className="btn on" onClick={onClose}>Finish my picks ({left} left)</button></div>}
         </div>
       ) : (<>
         <p className="esum">

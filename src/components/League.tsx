@@ -19,6 +19,7 @@ let memo: { at: number; data: LeagueView } | null = null;
 function useLeague(demo: boolean) {
   const [data, setData] = useState<LeagueView | null>(memo?.data ?? null);
   const [error, setError] = useState<string | null>(null);
+  const [tries, setTries] = useState(0);
   useEffect(() => {
     let stop = false;
     const load = async () => {
@@ -30,23 +31,24 @@ function useLeague(demo: boolean) {
         if (!stop) { setData(json); setError(null); }
       } catch (e) { if (!stop) setError((e as Error).message); }
     };
-    if (!memo || Date.now() - memo.at > 5 * 60_000) void load();
+    if (!memo || tries > 0 || Date.now() - memo.at > 5 * 60_000) void load();
     const t = window.setInterval(() => document.visibilityState === "visible" && void load(), 10 * 60_000);
     return () => { stop = true; window.clearInterval(t); };
-  }, [demo]);
-  return { data, error };
+  }, [demo, tries]);
+  return { data, error, retry: () => { setError(null); setTries((t) => t + 1); } };
 }
 
 export function LeagueTab() {
   const { demo } = useApp();
-  const { data, error } = useLeague(demo);
+  const { data, error, retry } = useLeague(demo);
   const [sub, setSub] = useSub<Sub>("league");
 
   if (!data) {
     return (<>
       <Header title="The Pool" sub="League standings" />
       <main className="wrap">
-        {error ? <div className="empty"><b>Couldn&apos;t load The Pool</b>{error}</div>
+        {error ? <div className="empty"><b>Couldn&apos;t load The Pool</b>{error}
+          <div><button className="btn" onClick={retry}>Try again</button></div></div>
           : <><p className="hint">Reading The Pool&apos;s sheet and running the season simulation…</p><Skeleton hero rows={6} /></>}
       </main>
     </>);
