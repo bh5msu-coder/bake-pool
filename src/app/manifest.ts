@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "BAKE Pool", short_name: "BAKE Pool", start_url: "/", display: "standalone",
-    background_color: "#0a0d12", theme_color: "#0a0d12",
+    background_color: "#0d1322", theme_color: "#0d1322",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icon-512.png", sizes: "512x512", type: "image/png" },

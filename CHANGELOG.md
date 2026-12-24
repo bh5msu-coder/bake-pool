@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.23.0 — 2026-12-24 · Game day redesign
+- **New look and layout on every screen.** Navy page, Barlow and Barlow Condensed type, yellow for you and the action.
+  The design profile (`.ux-profile.md`) is rewritten to match.
+- **Picks are matchup cards.** Each game is two halves in the teams' colours. Tap a half to pick it: it gets a yellow
+  frame and a tick and the other half goes quiet. The line above each card opens the game's details.
+- **One panel beside the games** on desktop: countdown, your count, who is in, the lock button and a season race.
+  Phones keep the count and lock button docked above the tabs.
+- **A slim icon rail** replaces the wide sidebar from tablet width up. The page title is large and scrolls with the page.
+- **Screens open with big figures on the page** instead of a row of boxed tiles. Panels have no outlines.
+- Removed: the "This week's entry" card and season totals in the old sidebar (the week panel and Pool screen show the
+  same numbers), and the "Your slip" list (picks are marked on the cards).
+- Presentation only. Picks, locks, scoring and the Google Sheet sync are unchanged.
+
 ## 0.22.3 — 2026-12-24 · Motion polish
 - **The marker behind the active tab slides to the new one** on the Picks / Live / Recap switch, the Pool and Stats
   sub-tabs and the Appearance setting (200ms). The screen itself still switches at once.

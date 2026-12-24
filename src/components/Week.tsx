@@ -4,16 +4,16 @@ import { fmtDay, fmtDeadline, fmtShort, fmtTime, phaseOf, softDeadline, timeLeft
 import { chipClass, colorOf, cvar } from "@/lib/players";
 import {
   BOT, ENTRY, entryHow, entryLines, labelOf, entryPick, fmtPct, fmtRec, grade, groupLocked, humans, HUMANS_LABEL, isGraded, isOpen,
-  majority, MAJORITY, pickedCount, record, revealed, split, SUBMITTED_LABEL,
+  majority, MAJORITY, money, pickedCount, record, revealed, split, SUBMITTED_LABEL,
   type Game, type Rec, type Week,
 } from "@/lib/scoring";
 import type { EntryRow, HistoryRow } from "@/lib/data";
 import type { LiveGame } from "@/lib/scores";
 import { EntrySheet } from "./EntrySheet";
 import { IconCheck, IconChevronRight, IconLock } from "./icons";
-import { ActSwitch, Board, clock, LiveAct, Slip, SlipDock, SlipList, type Act, type Section } from "./WeekActs";
+import { ActSwitch, Board, clock, LiveAct, Slip, SlipDock, type Act, type Section } from "./WeekActs";
 import { projected, useLive, type LiveMap } from "./useLive";
-import { spreadFor, teamVars } from "@/lib/teams";
+import { nameSize, spreadFor, teamVars } from "@/lib/teams";
 import { RecapCard } from "./Recap";
 import { Header, Sheet, WeekNav } from "./ui";
 import { useApp } from "./store";
@@ -139,7 +139,7 @@ export function WeekTab() {
   const dl = deadlines(week, season.graceMinutes);
   const mine = week.games.filter((g) => g.picks[as]).length;
   const summary = open ? (
-    <div className="summary">
+    <div className="summary when-open">
       <span>{as === me ? "You" : season.players.find((p) => p.id === as)?.name} {mine}/{week.games.length} picked</span>
       <span className="sep" />
       {dl.phase === "grace"
@@ -231,7 +231,7 @@ export function WeekTab() {
         </div>
         <aside className="rail-col desk-only">
           {open && <div className="card"><Status week={week} as={as} setAs={setAs} /></div>}
-          {useSlip && <SlipList week={week} as={as} />}
+          {open && <SeasonRace />}
           {final && <RecapCard week={week} />}
           {!open && <div className="card"><WeekStandings week={week} games={proj} /></div>}
           <EntryLinesButton week={week} onOpen={() => setLines(true)} />
@@ -247,6 +247,32 @@ export function WeekTab() {
     {picker && <WeekPicker onClose={() => setPicker(false)} />}
     {lines && <EntrySheet week={week} live={live} onClose={() => setLines(false)} />}
   </>);
+}
+
+/** Where everyone stands on the season: one bar per picker, longest first, then the group entry and the money. */
+function SeasonRace() {
+  const { season, me } = useApp();
+  const ids = humans(season.players).map((p) => p.id);
+  const done = season.weeks.flatMap((w) => w.games).filter((g) => g.result);
+  if (!done.length) return null;
+  const rows = season.players.map((p) => ({ p, r: record(done, p.id, ids) })).sort((a, b) => b.r.w - a.r.w || a.r.l - b.r.l);
+  const top = Math.max(1, ...rows.map((x) => x.r.w));
+  const entry = record(done, ENTRY, ids), m = money(season);
+  return (
+    <div className="race">
+      <p className="eyebrow">Season race</p>
+      <ul>
+        {rows.map(({ p, r }) => (
+          <li key={p.id} className={p.id === me ? "me" : undefined}>
+            <span className="nm">{p.name}</span>
+            <span className="track" aria-hidden><i style={{ ...cvar(p.id), width: `${(r.w / top) * 100}%` }} /></span>
+            <b>{fmtRec(r)}</b>
+          </li>
+        ))}
+      </ul>
+      <p className="hint flush">Group entry {fmtRec(entry)}. Net {m.each < 0 ? "−" : ""}${Math.abs(m.each).toFixed(0)} each.</p>
+    </div>
+  );
 }
 
 /** Opens the week's entry line by line; says so when the picks are still hidden. */
@@ -512,7 +538,7 @@ function GameRow({ game: g, open, hidden, as, live, onMore, onPicked }: {
     // Season records: straight up from ESPN, against the spread worked out from ESPN's closing lines.
     const rec = (isHome ? live?.homeRec : live?.awayRec) ?? null;
     const ats = (isHome ? live?.homeAts : live?.awayAts) ?? null;
-    const cls = ["team", mine && "mine", coverTeam === t && "cover", finished && coverTeam && coverTeam !== "PUSH" && coverTeam !== t && "out"].filter(Boolean).join(" ");
+    const cls = ["mu-side", mine && "mine", coverTeam === t && "cover", finished && coverTeam && coverTeam !== "PUSH" && coverTeam !== t && "out"].filter(Boolean).join(" ");
     return (
       <button className={cls} style={teamVars(t)} disabled={!open || !g.id} aria-pressed={mine}
         aria-label={`${t} ${spreadFor(t, g.fav, g.spread)}${score !== null ? `, ${score} points` : ""}${mine ? ", your pick" : ""}${entry === t ? ", group entry" : ""}${coverTeam === t ? (finished ? ", covered" : ", covering") : ""}`}
@@ -521,9 +547,9 @@ function GameRow({ game: g, open, hidden, as, live, onMore, onPicked }: {
           const wasBlank = !g.picks[as];
           if (await run("setPick", g.id, as, t) && wasBlank) onPicked();
         }}>
-        <span className="nm">
+        <span className={`nm${nameSize(t)}`}>
           <span className="tn">
-            {isHome && <span className="at">@</span>}{t}
+            {t}
             {entry === t && <IconCheck className="icon sm entry-ck" />}
           </span>
           {(rec || ats) && (
@@ -551,13 +577,14 @@ function GameRow({ game: g, open, hidden, as, live, onMore, onPicked }: {
     : <span>Game {g.num}</span>;
 
   return (
-    <article className="sb" data-num={g.num} data-blank={g.picks[as] ? undefined : "1"}>
-      <button className="stat" onClick={onMore} aria-label={`Details for ${g.away} at ${g.home}`}>
+    <article className="mu full" data-num={g.num} data-blank={g.picks[as] ? undefined : "1"}>
+      <button className="mu-meta" onClick={onMore} aria-label={`Details for ${g.away} at ${g.home}`}>
         {head}
         <span className={`lg ${g.league === "NFL" ? "nfl" : "cfb"}`}>{g.league}</span>{sp ? <span>Humans {sp}</span> : null}
         {my && <span className={`tag res ${my === "W" ? "win" : my === "L" ? "loss" : "signal"}`}>{my === "P" ? "Push" : my === "W" ? "Win" : "Loss"}</span>}
+        <span className="more">Details<IconChevronRight className="icon sm" /></span>
       </button>
-      <div>{team(g.away, false)}{team(g.home, true)}</div>
+      <div className="mu-sides">{team(g.away, false)}{team(g.home, true)}</div>
     </article>
   );
 }

@@ -1,8 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { colorOf } from "@/lib/players";
-import { ENTRY, elimSummary, fmtRec, humans, money, record } from "@/lib/scoring";
-import { EntryCard } from "./EntryCard";
 import { IconChevronDown, IconChevronLeft, IconChevronRight, IconElim, IconLeague, IconPool, IconWeek, IconStats } from "./icons";
 import { useApp, type Tab } from "./store";
 
@@ -167,31 +165,19 @@ export function TabBar() {
 /** Left navigation on desktop, with a running season summary. */
 export function SideNav() {
   const { season, me, tab, setTab, setMenu } = useApp();
-  const ids = humans(season.players).map((p) => p.id);
-  const done = season.weeks.flatMap((w) => w.games).filter((g) => g.result);
-  const entry = record(done, ENTRY, ids);
-  const m = money(season);
-  const elim = elimSummary(season);
   const p = season.players.find((x) => x.id === me);
   return (
     <aside className="side-nav">
-      <div className="brand"><i>B</i><span>BAKE Pool</span></div>
+      <div className="brand">BAKE</div>
       <nav aria-label="Sections">
         {TABS.map(([t, short, lab, Icon]) => (
-          <button key={t} className="item" aria-current={tab === t ? "page" : undefined} onClick={() => go(setTab, t)}>
-            <Icon /><span className="long">{lab}</span><span className="short">{short}</span>
+          <button key={t} className="item" title={lab} aria-current={tab === t ? "page" : undefined} onClick={() => go(setTab, t)}>
+            <Icon /><span>{short}</span>
           </button>
         ))}
       </nav>
-      <EntryCard />
-      <div className="season">
-        <div><span>Entry record</span><b>{fmtRec(entry)}</b></div>
-        <div><span>Net each</span><b className={m.each < 0 ? "neg" : "pos"}>{m.each < 0 ? "−" : ""}${Math.abs(m.each).toFixed(0)}</b></div>
-        <div><span>Eliminator</span><b>{elim.alive ? `${elim.livesLeft} ${elim.livesLeft === 1 ? "life" : "lives"}` : "Out"}</b></div>
-      </div>
-      <button className="me" onClick={() => setMenu(true)}>
-        <span className="avatar sm" style={{ "--who": colorOf(me) } as CSSProperties}>{p?.initial}</span>
-        <span className="who">{p?.name}<small>{p?.isAdmin ? "Admin · menu" : "Menu"}</small></span>
+      <button className="me" onClick={() => setMenu(true)} aria-label={`Menu for ${p?.name ?? "you"}`}>
+        <span className="avatar" style={{ "--who": colorOf(me) } as CSSProperties}>{p?.initial}</span>
       </button>
     </aside>
   );

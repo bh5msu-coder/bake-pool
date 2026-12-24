@@ -11,14 +11,13 @@ button { cursor: pointer; }
 button:disabled { cursor: default; }
 b, strong { font-weight: 600; }
 small { font-size: var(--t-meta); }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-header.top :focus-visible, .side-nav :focus-visible { outline-color: var(--band-accent); }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
 
 /* Numbers line up in columns everywhere. */
 .num { font-variant-numeric: tabular-nums; }
 .mono { font-family: var(--mono); }
-/* The one small uppercase label: section captions, tile titles, column heads. */
-.eyebrow { font: var(--label); letter-spacing: var(--label-track); text-transform: uppercase; color: var(--faint); margin: 0 0 var(--sp-2); }
+/* A plain heading for a group inside a panel or sheet. */
+.eyebrow { font: 600 var(--t-body)/1.3 var(--body); color: var(--ink); margin: 0 0 var(--sp-2); }
 .hint { font-size: var(--t-sec); line-height: 1.5; color: var(--muted); margin: var(--sp-3) 0 0; max-width: 70ch; }
 .hint.flush { margin-top: 0; }
 

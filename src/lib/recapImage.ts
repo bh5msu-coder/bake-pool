@@ -56,7 +56,7 @@ export const RECAP_W = 1080, RECAP_H = 1350;
 export async function drawRecap(m: RecapCard): Promise<Blob> {
   const css = getComputedStyle(document.documentElement);
   const fam = (v: string) => [css.getPropertyValue(v).trim(), "system-ui", "sans-serif"].filter(Boolean).join(", ");
-  const body = fam("--font-plex-sans"), display = fam("--font-plex-cond");
+  const body = fam("--font-body"), display = fam("--font-display");
   const font = (weight: number, size: number, family = body) => `${weight} ${size}px ${family}`;
   // Canvas draws with whatever is loaded right now, so wait for the weights used below.
   await Promise.all([font(600, 40), font(600, 40, display)].map((f) => document.fonts.load(f).catch(() => [])));
