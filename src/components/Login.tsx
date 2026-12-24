@@ -31,8 +31,8 @@ export function Login({ error }: { error?: string | null }) {
         <h1>BAKE <em>Pool</em></h1>
         <p className="hint flush">Who&apos;s picking?</p>
         <div className="who-grid">
-          {(players ?? []).map((p) => (
-            <button key={p.id} className="who-btn" disabled={!!busy} onClick={() => enter(p)}>
+          {(players ?? []).map((p, i) => (
+            <button key={p.id} className="who-btn" style={{ "--i": i } as CSSProperties} disabled={!!busy} onClick={() => enter(p)}>
               <span className="avatar" style={{ "--who": colorOf(p.id) } as CSSProperties}>{p.initial}</span>
               {busy === p.id ? "Signing in…" : p.name}
             </button>

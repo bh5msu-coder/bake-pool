@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { colorOf } from "@/lib/players";
 import { ENTRY, elimSummary, fmtRec, humans, money, record } from "@/lib/scoring";
 import { EntryCard } from "./EntryCard";
@@ -37,6 +37,31 @@ export function WeekNav() {
       <button className="iconbtn" disabled={weekIdx >= season.weeks.length - 1} onClick={() => setWeekIdx(weekIdx + 1)} aria-label="Next week"><IconChevronRight className="icon" /></button>
     </div>
   );
+}
+
+/** Selection hop: the marker behind a segmented control's active button slides to the new choice.
+ *  The content still switches at once; only the marker moves. Without this hook the active button is simply filled. */
+export function useHop<T extends HTMLElement>() {
+  // A callback ref, so a control that mounts late (after a skeleton) still gets its marker.
+  const [el, ref] = useState<T | null>(null);
+  useEffect(() => {
+    if (!el) return;
+    const place = () => {
+      const on = el.querySelector<HTMLElement>('[aria-selected="true"], [aria-pressed="true"]');
+      if (!on) { delete el.dataset.hop; return; }
+      el.style.setProperty("--hop-x", `${on.offsetLeft}px`);
+      el.style.setProperty("--hop-w", `${on.offsetWidth}px`);
+      // The first placement lands without moving; later ones slide.
+      if (!el.dataset.hop) { el.dataset.hop = "set"; requestAnimationFrame(() => { if (el.dataset.hop) el.dataset.hop = "live"; }); }
+    };
+    place();
+    const size = new ResizeObserver(place);
+    size.observe(el);
+    const pick = new MutationObserver(place);
+    pick.observe(el, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-selected", "aria-pressed"] });
+    return () => { size.disconnect(); pick.disconnect(); };
+  }, [el]);
+  return ref;
 }
 
 type SheetState = { sheet?: number } | null;

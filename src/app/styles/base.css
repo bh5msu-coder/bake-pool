@@ -44,9 +44,11 @@ header.top :focus-visible, .side-nav :focus-visible { outline-color: var(--band-
 
 @keyframes rise { from { transform: translateY(100%); } }
 @keyframes fade { from { opacity: 0; } }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 8px); } }
+@keyframes settle { from { opacity: 0; transform: translateY(8px); } }
 @keyframes shimmer { to { background-position: -150% 0; } }
 /* One rule for people who ask their device for less motion. */
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 /* Spacing and emphasis helpers, so components never carry one-off inline styles. */
 .gap-xs { margin-top: var(--sp-2); }
 .gap-bs { margin-bottom: var(--sp-2); }
