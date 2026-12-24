@@ -5,8 +5,8 @@ import { coverMargin, coverText } from "@/lib/cover";
 import { chipClass, colorOf, cvar } from "@/lib/players";
 import { ENTRY, entryPick, fmtRec, grade, humans, labelOf, record, split, type Game, type Week } from "@/lib/scoring";
 import type { LiveGame } from "@/lib/scores";
-import { shortName, spreadFor, teamVars } from "@/lib/teams";
-import { IconMore } from "./icons";
+import { nameSize, shortName, spreadFor, teamVars } from "@/lib/teams";
+import { IconChevronRight } from "./icons";
 import { useApp } from "./store";
 import { useHop } from "./ui";
 import type { LiveMap } from "./useLive";
@@ -38,7 +38,7 @@ export function ActSwitch({ act, can, onChange }: { act: Act; can: Record<Act, b
   );
 }
 
-/** Act 1: one line per game, tap a side. Records sit beside the spread; the middle button opens the game. */
+/** Act 1: a card per game, each team a half in its own colour. Tap a half to pick it; the line above opens the game. */
 export function Slip({ secs, as, canPick, live, onMore, onPicked }: {
   secs: Section[]; as: string; canPick: boolean; live: LiveMap; onMore(g: Game): void; onPicked(num: number): void;
 }) {
@@ -47,56 +47,49 @@ export function Slip({ secs, as, canPick, live, onMore, onPicked }: {
     const mine = g.picks[as] === t, l = live.get(g.num);
     const rec = (isHome ? l?.homeRec : l?.awayRec) ?? null;
     return (
-      <button className="pk-side" style={teamVars(t)} disabled={!canPick || !g.id} aria-pressed={mine}
+      <button className="mu-side" style={teamVars(t)} disabled={!canPick || !g.id} aria-pressed={mine}
         aria-label={`${t} ${spreadFor(t, g.fav, g.spread)}${rec ? `, record ${rec}` : ""}${mine ? ", your pick" : ""}`}
         onClick={async () => {
           if (mine || !g.id) return;
           const wasBlank = !g.picks[as];
           if (await run("setPick", g.id, as, t) && wasBlank) onPicked(g.num);
         }}>
-        <span className="nm">{isHome && <span className="at">@</span>}{t}</span>
+        <span className={`nm${nameSize(t)}`}>{t}</span>
         <span className="ln">{spreadFor(t, g.fav, g.spread)}{rec && <small>{rec}</small>}</span>
       </button>
     );
   };
   return (<>
     {secs.map((sec) => (
-      <section key={sec.key} className="card slip">
-        <h2 className="slot"><span>{sec.title}</span><span>{sec.games.filter((g) => g.picks[as]).length} / {sec.games.length}</span></h2>
-        <div className="pk-list">{sec.games.map((g) => (
-          <div key={g.id ?? g.num} className={`pk${g.picks[as] ? " set" : ""}`} data-num={g.num} data-blank={g.picks[as] ? undefined : "1"}>
-            {side(g, g.away, false)}
-            <button className="pk-more" onClick={() => onMore(g)} aria-label={`Details for ${g.away} at ${g.home}`}><IconMore className="icon sm" /></button>
-            {side(g, g.home, true)}
-          </div>
-        ))}</div>
-      </section>
+      <div key={sec.key} className="day">
+        <h2 className="sec-h">{sec.title}<span className="n">{sec.games.filter((g) => g.picks[as]).length} of {sec.games.length} picked</span></h2>
+        <div className="games">{sec.games.map((g) => {
+          const start = live.get(g.num)?.start;
+          return (
+            <article key={g.id ?? g.num} className="mu" data-num={g.num} data-blank={g.picks[as] ? undefined : "1"}>
+              <button className="mu-meta" onClick={() => onMore(g)} aria-label={`Details for ${g.away} at ${g.home}`}>
+                <span>{start ? kickFmt.format(new Date(start)) : `Game ${g.num}`}</span>
+                <span className={`lg ${g.league === "NFL" ? "nfl" : "cfb"}`}>{g.league}</span>
+                <span className="more">Details<IconChevronRight className="icon sm" /></span>
+              </button>
+              <div className="mu-sides">{side(g, g.away, false)}{side(g, g.home, true)}</div>
+            </article>
+          );
+        })}</div>
+      </div>
     ))}
   </>);
 }
 
-/** The slip's running count, pinned above the tab bar on phones. `action` is the lock button once every game is picked. */
+/** The running count, pinned above the tab bar on phones. `action` is the lock button once every game is picked. */
 export function SlipDock({ picked, total, due, action }: { picked: number; total: number; due: string | null; action?: ReactNode }) {
   const left = total - picked;
-  const next = () => document.querySelector<HTMLElement>('.pk[data-blank="1"]')?.scrollIntoView({ block: "center", behavior: "smooth" });
+  const next = () => document.querySelector<HTMLElement>('.mu[data-blank="1"]')?.scrollIntoView({ block: "center", behavior: "smooth" });
   return (
     <div className="slip-dock mob-only">
-      <div className="r"><b className="num">{picked} / {total}</b><span>{left ? `${left} to go` : "All picked"}{due ? ` · ${due}` : ""}</span></div>
+      <div className="r"><b className="num">{picked}<i> / {total}</i></b><span>{left ? `${left} to go` : "All picked"}{due ? ` · ${due}` : ""}</span></div>
       <div className="meter" aria-hidden><i style={{ width: `${(picked / Math.max(1, total)) * 100}%` }} /></div>
       {left ? <button className="cta" onClick={next}>Next unpicked game</button> : action}
-    </div>
-  );
-}
-
-/** The desktop slip: every pick made so far, in game order. */
-export function SlipList({ week, as }: { week: Week; as: string }) {
-  const picked = week.games.filter((g) => g.picks[as]);
-  return (
-    <div className="card slip-list">
-      <p className="eyebrow">Your slip · {labelOf(week)}</p>
-      {picked.length ? (
-        <ul>{picked.map((g) => <li key={g.num}><span>{g.picks[as]}</span><b>{spreadFor(g.picks[as], g.fav, g.spread)}</b></li>)}</ul>
-      ) : <p className="hint flush">Tap a team to add it. Your picks collect here.</p>}
     </div>
   );
 }

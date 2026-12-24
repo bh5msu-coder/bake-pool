@@ -23,3 +23,9 @@ const SHORT: Record<string, string> = {
 /** A team's short name: from the list above, else "State" becomes "St" on long names, else the name as it is. */
 export const shortName = (team: string) =>
   SHORT[team] ?? (team.length > 12 && team.endsWith(" State") ? `${team.slice(0, -6)} St` : team);
+
+/** Size step for a team name on a matchup card, by its longest word: "" up to 8 letters, "md" to 10, "sm" beyond. Names wrap between words only. */
+export const nameSize = (team: string) => {
+  const longest = Math.max(...team.split(/[\s-]+/).map((w) => w.length));
+  return longest > 10 ? " sm" : longest > 8 ? " md" : "";
+};
