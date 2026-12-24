@@ -8,6 +8,7 @@ import type { LiveGame } from "@/lib/scores";
 import { shortName, spreadFor, teamVars } from "@/lib/teams";
 import { IconMore } from "./icons";
 import { useApp } from "./store";
+import { useHop } from "./ui";
 import type { LiveMap } from "./useLive";
 
 export type Act = "picks" | "live" | "recap";
@@ -27,8 +28,9 @@ const kickFmt = new Intl.DateTimeFormat("en-US", { weekday: "short", hour: "nume
 /** Picks · Live · Recap. The week chooses one on its own; this lets you look at the others. */
 export function ActSwitch({ act, can, onChange }: { act: Act; can: Record<Act, boolean>; onChange(a: Act): void }) {
   const tabs: [Act, string][] = [["picks", "Picks"], ["live", "Live"], ["recap", "Recap"]];
+  const hop = useHop<HTMLDivElement>();
   return (
-    <div className="subtabs acts" role="tablist" aria-label="Week view">
+    <div ref={hop} className="subtabs acts" role="tablist" aria-label="Week view">
       {tabs.map(([k, label]) => (
         <button key={k} role="tab" aria-selected={act === k} disabled={!can[k]} onClick={() => onChange(k)}>{label}</button>
       ))}

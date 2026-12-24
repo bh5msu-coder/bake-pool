@@ -8,7 +8,7 @@ import {
 } from "@/lib/scoring";
 import { ChartCard, DiffHeatmap, DiffTable, Heatmap, HeatTable, LineChart, WinBars } from "./charts";
 import { IconChevronRight } from "./icons";
-import { Header } from "./ui";
+import { Header, useHop } from "./ui";
 import { emptyFilter, useApp, useSub, type ExploreFilter } from "./store";
 import { usd } from "@/lib/format";
 
@@ -17,6 +17,7 @@ type Sub = "standings" | "compare" | "matchups" | "breakdowns";
 export function PoolTab() {
   const { season, me, setTab } = useApp();
   const [sub, setSub] = useSub<Sub>("pool");
+  const hop = useHop<HTMLDivElement>();
   const ids = humans(season.players).map((p) => p.id);
   const done = season.weeks.flatMap((w) => w.games).filter((g) => g.result);
   const gradedWeeks = season.weeks.filter((w) => w.games.some((g) => g.result));
@@ -47,7 +48,7 @@ export function PoolTab() {
   return (<>
     <Header title="Pool" sub={`${done.length} games graded · through ${shortLabel(lastWeek)}`} />
     <main className="wrap">
-      <div className="subtabs scroll" role="tablist" aria-label="Pool views">
+      <div ref={hop} className="subtabs scroll" role="tablist" aria-label="Pool views">
         {([["standings", "Standings"], ["compare", "Compare"], ["matchups", "Matchups"], ["breakdowns", "Breakdowns"]] as [Sub, string][]).map(([k, l]) => (
           <button key={k} role="tab" aria-selected={sub === k} onClick={() => setSub(k)}>{l}</button>
         ))}

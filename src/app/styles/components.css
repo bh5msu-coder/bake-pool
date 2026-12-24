@@ -56,10 +56,18 @@ select.btn { display: inline-block; }
 .rail::-webkit-scrollbar { display: none; }
 
 /* Segmented control for a screen's sub-views. */
-.subtabs { display: flex; gap: var(--sp-1); background: var(--sunk); border: 1px solid var(--rule); border-radius: var(--r-md); padding: var(--sp-1); margin-top: var(--sp-4); }
+.subtabs { position: relative; display: flex; gap: var(--sp-1); background: var(--sunk); border: 1px solid var(--rule); border-radius: var(--r-md); padding: var(--sp-1); margin-top: var(--sp-4); }
 .subtabs button { position: relative; flex: 1; border: 0; background: transparent; border-radius: var(--r-sm); min-height: calc(var(--h-md) - var(--sp-2)); padding: 0 var(--sp-2); font: 500 var(--t-sec)/1 var(--body); color: var(--muted); white-space: nowrap; }
 .subtabs button[aria-selected="true"], .subtabs button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--ring), var(--shadow-card); }
 .subtabs button::after { content: ""; position: absolute; inset: -4px 0; }
+/* Selection hop (useHop): one marker slides behind the buttons; the active button drops its own fill. */
+.subtabs[data-hop]::before {
+  content: ""; position: absolute; top: var(--sp-1); bottom: var(--sp-1); left: 0; width: var(--hop-w); transform: translateX(var(--hop-x));
+  border-radius: var(--r-sm); background: var(--surface); box-shadow: 0 0 0 1px var(--ring), var(--shadow-card); pointer-events: none;
+}
+.subtabs[data-hop="live"]::before { transition: transform var(--dur-2) var(--ease), width var(--dur-2) var(--ease); }
+.subtabs[data-hop] button { z-index: 1; }
+.subtabs[data-hop] button[aria-selected="true"], .subtabs[data-hop] button[aria-pressed="true"] { background: transparent; box-shadow: none; }
 .subtabs.scroll { overflow-x: auto; scrollbar-width: none; }
 .subtabs.scroll::-webkit-scrollbar { display: none; }
 .subtabs.scroll button { flex: 1 0 auto; }
@@ -195,7 +203,7 @@ select.btn { display: inline-block; }
 .toast {
   position: fixed; left: 50%; transform: translateX(-50%); z-index: 60; bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom, 0px) + var(--sp-4));
   background: var(--ink); color: var(--page); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-md); font-size: var(--t-sec);
-  max-width: calc(100vw - var(--sp-8)); box-shadow: var(--shadow-tip);
+  max-width: calc(100vw - var(--sp-8)); box-shadow: var(--shadow-tip); animation: toast-in var(--dur-2) var(--ease);
 }
 .toast.bad { background: var(--loss-fill); color: var(--on-fill); }
 @media (min-width: 768px) { .toast { bottom: var(--sp-6); } }
@@ -266,7 +274,7 @@ select.btn { display: inline-block; }
 .viz .tick { fill: var(--faint); font: 400 12px var(--body); font-variant-numeric: tabular-nums; }
 .viz .lbl { fill: var(--ink); font: 600 12px var(--body); font-variant-numeric: tabular-nums; }
 .viz .sw { rx: 2px; }
-.viz .series { transition: opacity var(--dur-2); }
+.viz .series { transition: opacity var(--dur-2) var(--ease); }
 .tip {
   position: absolute; z-index: 5; pointer-events: none; background: var(--sunk); border: 1px solid var(--ring); box-shadow: var(--shadow-tip);
   border-radius: var(--r-md); padding: var(--sp-2) var(--sp-3); font: 400 var(--t-sec)/1.5 var(--body);

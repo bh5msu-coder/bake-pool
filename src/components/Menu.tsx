@@ -6,7 +6,7 @@ import { labelOf } from "@/lib/scoring";
 import { remindAt } from "@/lib/emailReminders";
 import { InstallApp } from "./InstallApp";
 import { Notifications } from "./Notifications";
-import { ConfirmSheet, Sheet } from "./ui";
+import { ConfirmSheet, Sheet, useHop } from "./ui";
 import { useApp } from "./store";
 
 type ReminderPlan = {
@@ -68,9 +68,10 @@ function ThemePicker() {
     const light = t === "light" || (t === "system" && window.matchMedia("(prefers-color-scheme: light)").matches);
     document.documentElement.dataset.theme = light ? "light" : "dark";
   };
+  const hop = useHop<HTMLDivElement>();
   return (<>
     <p className="eyebrow gap-t">Appearance</p>
-    <div className="subtabs flush" role="group" aria-label="Appearance">
+    <div ref={hop} className="subtabs flush" role="group" aria-label="Appearance">
       {([["dark", "Dark"], ["light", "Light"], ["system", "Match phone"]] as [Theme, string][]).map(([k, l]) => (
         <button key={k} aria-pressed={theme === k} onClick={() => pick(k)}>{l}</button>
       ))}

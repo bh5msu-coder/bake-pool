@@ -13,7 +13,7 @@ import {
 import { ChartCard, Heatmap, HeatTable, LineChart, WinBars } from "./charts";
 import { ExploreView } from "./Explore";
 import { useApp, useSub } from "./store";
-import { Header, Skeleton } from "./ui";
+import { Header, Skeleton, useHop } from "./ui";
 
 type Sub = "overview" | "splits" | "teams" | "fun" | "games";
 type Lg = "all" | "NFL" | "NCAA";
@@ -45,6 +45,7 @@ export function StatsTab() {
   const everything = useMemo(() => (hist ? allGames(hist, season) : []), [hist, season]);
   const seasons = seasonsOf(everything);
   const [sub, setSub] = useSub<Sub>("stats");
+  const hop = useHop<HTMLDivElement>();
   const [sea, setSea] = useState<string>("all");
   const [lg, setLg] = useState<Lg>("all");
 
@@ -56,7 +57,7 @@ export function StatsTab() {
   const scope = `${sea === "all" ? "All seasons" : sea} · ${lg === "all" ? "NFL + CFB" : lg === "NFL" ? "NFL" : "CFB"}`;
 
   const tabs = (
-    <div className="subtabs scroll" role="tablist" aria-label="Stats views">
+    <div ref={hop} className="subtabs scroll" role="tablist" aria-label="Stats views">
       {SUB_TABS.map(([k, l]) => <button key={k} role="tab" aria-selected={sub === k} onClick={() => setSub(k)}>{l}</button>)}
     </div>
   );

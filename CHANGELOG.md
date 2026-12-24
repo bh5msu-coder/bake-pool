@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.22.3 — 2026-12-24 · Motion polish
+- **The marker behind the active tab slides to the new one** on the Picks / Live / Recap switch, the Pool and Stats
+  sub-tabs and the Appearance setting (200ms). The screen itself still switches at once.
+- **Toasts ease in** from just below their resting place instead of appearing.
+- **Sign-in names arrive one after another,** 40ms apart. Each is tappable from its first frame.
+- **Reduced motion now covers every effect.** The one rule missed anything drawn on `::before` / `::after` (the fold
+  chevron, the switch thumb, the new tab marker).
+- Chart series fade with the same easing as everything else.
+
 ## 0.22.2 — 2026-12-22 · Polish pass
 - **The live dot no longer pulses.** It is a still green dot, and the week's summary line shows when scores were last
   updated.
