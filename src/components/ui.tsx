@@ -168,7 +168,7 @@ export function SideNav() {
   const p = season.players.find((x) => x.id === me);
   return (
     <aside className="side-nav">
-      <div className="brand">BAKE</div>
+      <div className="brand">B<span>ake Pool</span></div>
       <nav aria-label="Sections">
         {TABS.map(([t, short, lab, Icon]) => (
           <button key={t} className="item" title={lab} aria-current={tab === t ? "page" : undefined} onClick={() => go(setTab, t)}>
@@ -177,7 +177,7 @@ export function SideNav() {
         ))}
       </nav>
       <button className="me" onClick={() => setMenu(true)} aria-label={`Menu for ${p?.name ?? "you"}`}>
-        <span className="avatar" style={{ "--who": colorOf(me) } as CSSProperties}>{p?.initial}</span>
+        <span className="avatar" style={{ "--who": colorOf(me) } as CSSProperties}>{p?.initial}</span><span className="nm">{p?.name}</span>
       </button>
     </aside>
   );

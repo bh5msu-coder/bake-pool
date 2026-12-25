@@ -1,11 +1,11 @@
-/* The app frame: the page title, the phone tab bar and the icon rail on wider screens. */
+/* The app frame: the page title, the phone tab bar, and the sidebar on wider screens. */
 
 /* ---------- page title ---------- */
 /* The title sits on the page and scrolls with it; nothing is pinned above the games. */
 header.top { background: var(--page); color: var(--ink); padding-top: calc(env(safe-area-inset-top, 0px) + var(--sp-4)); }
 .bar { display: flex; align-items: center; gap: var(--sp-2); min-height: 56px; }
-.bar h1 { font: 700 2.75rem/.95 var(--display); letter-spacing: var(--caps-track); text-transform: uppercase; margin: 0; flex: 1; min-width: 0; }
-.bar h1 small { display: block; font: 400 var(--t-sec)/1.4 var(--body); letter-spacing: 0; text-transform: none; color: var(--muted); margin-top: var(--sp-2); }
+.bar h1 { font: 700 var(--t-h1)/1.2 var(--display); margin: 0; flex: 1; min-width: 0; }
+.bar h1 small { display: block; font: 400 var(--t-sec)/1.4 var(--body); letter-spacing: 0; text-transform: none; color: var(--muted); margin-top: 2px; }
 @media (min-width: 1024px) { .bar h1:has(+ .bigrec.in-bar) { flex: 0 0 auto; white-space: nowrap; } }
 .titlebtn { background: none; border: 0; padding: 0 var(--sp-1) 0 0; color: inherit; text-align: left; text-transform: inherit; letter-spacing: inherit; display: inline-flex; align-items: center; gap: var(--sp-2); font: inherit; position: relative; }
 /* Small controls keep their size and get a 44px tap area. */
@@ -22,8 +22,8 @@ button.avatar::after { content: ""; position: absolute; inset: -2px; }
 .bigrec { display: flex; align-items: baseline; gap: var(--sp-6); min-width: 0; }
 .bigrec .r { display: flex; align-items: baseline; gap: var(--sp-2); }
 .bigrec .r span { font: 500 var(--t-sec)/1.4 var(--body); color: var(--muted); }
-.bigrec .r b { font: 700 var(--t-d1)/1 var(--display); font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
-.bigrec .r.main b { font-size: var(--t-d2); }
+.bigrec .r b { font: 700 var(--t-h1)/1 var(--display); font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
+.bigrec .r.main b { font-size: var(--t-d1); }
 .bigrec .r.up b { color: var(--win); }
 .bigrec .r.down b { color: var(--loss); }
 .bigrec.in-bar { display: none; }
@@ -34,6 +34,8 @@ button.avatar::after { content: ""; position: absolute; inset: -2px; }
   font: 500 var(--t-sec)/1.4 var(--body); color: var(--ink); font-variant-numeric: tabular-nums;
 }
 .summary .q { color: var(--muted); font-weight: 400; }
+/* While a week is open the count and the countdown live in the dock (phones) or the side panel (desktops), not here too. */
+.summary.when-open { display: none; }
 .summary .late { color: var(--signal); }
 .summary .sep { width: 1px; height: 16px; background: var(--axis); }
 
@@ -44,12 +46,12 @@ button.avatar::after { content: ""; position: absolute; inset: -2px; }
 span.avatar { display: inline-grid; place-items: center; }
 .avatar.sm { width: var(--h-sm); height: var(--h-sm); }
 
-/* ---------- tab bar (phones): the current tab turns yellow ---------- */
+/* ---------- tab bar (phones): the current tab turns mint ---------- */
 nav.tabs {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: var(--band); border-top: 1px solid var(--band-line);
   padding: var(--sp-1) max(var(--sp-2), env(safe-area-inset-right, 0px)) calc(var(--sp-1) + env(safe-area-inset-bottom, 0px)) max(var(--sp-2), env(safe-area-inset-left, 0px));
 }
-nav.tabs .inner { max-width: var(--content-max); margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); }
+nav.tabs .inner { max-width: var(--content-max); margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); min-height: calc(var(--tabs-h) - var(--sp-2) - 1px); align-items: center; }
 nav.tabs button {
   min-height: 56px; border: 0; background: transparent; color: var(--band-muted);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: 500 var(--t-meta)/1.2 var(--body);
@@ -60,7 +62,7 @@ nav.tabs button svg { width: 24px; height: 24px; }
 nav.tabs button[aria-current="page"] { color: var(--band-accent); font-weight: 600; }
 nav.tabs button:active .ic { transform: scale(.94); }
 
-/* ---------- icon rail (tablets and up) ---------- */
+/* ---------- sidebar: a narrow icon rail on tablets, icons with labels on desktops ---------- */
 .side-nav { display: none; }
 .desk-only { display: none !important; }
 
@@ -70,10 +72,11 @@ nav.tabs button:active .ic { transform: scale(.94); }
   .side-nav {
     display: flex; flex-direction: column; align-items: center; gap: var(--sp-6); position: fixed; inset: 0 auto 0 0; z-index: 30; width: var(--rail-w);
     padding: calc(var(--sp-6) + env(safe-area-inset-top, 0px)) var(--sp-2) var(--sp-4);
-    background: var(--band); color: var(--band-ink); overflow-y: auto; scrollbar-width: none;
+    background: var(--band); color: var(--band-ink); border-right: 1px solid var(--band-line); overflow-y: auto; scrollbar-width: none;
   }
   .side-nav :focus-visible { outline-color: var(--band-accent); }
-  .side-nav .brand { font: 700 var(--t-h2)/1 var(--display); letter-spacing: .04em; color: var(--band-accent); }
+  .side-nav .brand { font: 700 var(--t-h3)/1.2 var(--display); color: var(--band-ink); text-align: center; }
+  .side-nav .brand span { display: none; }
   .side-nav nav { display: grid; gap: var(--sp-1); width: 100%; justify-items: center; }
   .side-nav .item {
     width: 76px; min-height: 64px; border: 0; background: transparent; border-radius: var(--r-md); color: var(--band-muted);
@@ -87,12 +90,12 @@ nav.tabs button:active .ic { transform: scale(.94); }
   .side-nav .me { margin-top: auto; width: var(--h-lg); height: var(--h-lg); display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: transparent; }
   .side-nav .me:hover { background: var(--band-2); }
   .side-nav .me .avatar { width: 40px; height: 40px; }
+  .side-nav .me .nm { display: none; }
 
   .shell { margin-left: var(--rail-w); }
   .shell .wrap { max-width: 900px; padding-inline: var(--sp-6); }
   header.top { padding-top: calc(env(safe-area-inset-top, 0px) + var(--sp-6)); }
   header.top .avatar { display: none; }
-  .bar h1 { font-size: var(--t-d2); }
   .summary, .bigrec.in-strip { max-width: 900px; margin-inline: auto; padding-inline: var(--sp-6); }
 }
 
@@ -101,10 +104,18 @@ nav.tabs button:active .ic { transform: scale(.94); }
   .mob-only { display: none !important; }
   .shell .wrap { max-width: 1320px; padding-inline: var(--sp-8); }
   header.top .bar { gap: var(--sp-3); }
-  .bar h1 { font-size: var(--t-d3); }
+  .bar h1 { font-size: var(--t-d1); }
+  /* Desktops: the rail widens and each item becomes an icon beside its label. */
+  .side-nav { align-items: stretch; padding-inline: var(--sp-4); }
+  .side-nav .brand { text-align: left; padding-inline: var(--sp-3); }
+  .side-nav .brand span { display: inline; }
+  .side-nav nav { justify-items: stretch; }
+  .side-nav .item { width: 100%; min-height: var(--h-md); flex-direction: row; justify-content: flex-start; gap: var(--sp-3); padding-inline: var(--sp-3); border-radius: var(--r-md); font-size: var(--t-sec); }
+  .side-nav .item svg { width: 20px; height: 20px; }
+  .side-nav .me { width: 100%; height: var(--h-lg); grid-template-columns: auto 1fr; justify-items: start; gap: var(--sp-3); padding-inline: var(--sp-3); border-radius: var(--r-md); color: var(--band-ink); font: 500 var(--t-sec)/1 var(--body); }
+  .side-nav .me .avatar { width: var(--h-sm); height: var(--h-sm); }
+  .side-nav .me .nm { display: inline; }
   .summary { padding-inline: var(--sp-8); max-width: 1320px; margin: 0 auto; }
-  /* The panel beside the games already carries the count and the countdown. */
-  .summary.when-open { display: none; }
   .bigrec.in-bar { display: flex; margin: 0 auto 0 var(--sp-8); }
   .bigrec.in-strip { display: none; }
 }

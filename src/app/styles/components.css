@@ -49,7 +49,7 @@ select.btn { display: inline-block; }
 }
 .pill::after { content: ""; position: absolute; inset: -4px 0; }
 .pill:hover:not([aria-pressed="true"]) { background: var(--hover); }
-.pill[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.pill[aria-pressed="true"] { background: var(--seg-on); border-color: var(--seg-on); color: var(--ink); font-weight: 600; }
 .pill small { font-size: var(--t-sec); font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
 .pill[aria-pressed="true"] small { color: inherit; opacity: .7; }
 .rail { display: flex; gap: var(--sp-2); overflow-x: auto; scrollbar-width: none; padding-block: var(--sp-1); }
@@ -81,7 +81,7 @@ select.btn { display: inline-block; }
 .tag.signal { background: var(--signal-soft); color: var(--signal); }
 .tag.win, .tag.live { background: var(--win-soft); color: var(--win); }
 .tag.loss { background: var(--loss-soft); color: var(--loss); }
-.tag.accent { background: var(--accent-soft); color: var(--link); }
+.tag.accent { background: var(--accent-soft); color: var(--accent-text); }
 .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--win-fill); display: inline-block; flex: none; margin-inline: var(--sp-1) var(--sp-2); }
 /* A person: initial on their colour. Text never wears a player colour; a dot sits beside ink text instead. */
 .chip {
@@ -101,7 +101,7 @@ select.btn { display: inline-block; }
 .on-note { font: 500 var(--t-sec)/1.5 var(--body); color: var(--win); }
 .empty { text-align: center; padding: var(--sp-12) var(--sp-4); color: var(--muted); font-size: var(--t-sec); }
 .empty .btn { margin-top: var(--sp-4); }
-.empty b { display: block; font: 700 var(--t-h2)/1.1 var(--display); letter-spacing: var(--caps-track); text-transform: uppercase; color: var(--ink); margin-bottom: var(--sp-2); }
+.empty b { display: block; font: 700 var(--t-h2)/1.1 var(--display); color: var(--ink); margin-bottom: var(--sp-2); }
 .confirm-body { font-size: var(--t-body); line-height: 1.5; color: var(--muted); margin: var(--sp-1) 0 var(--sp-4); }
 
 /* ---------- lists and tables: always framed by a card or sheet, hairline rows ---------- */
@@ -115,14 +115,14 @@ select.btn { display: inline-block; }
 .st .rc { font: 600 var(--t-h3)/1 var(--display); font-variant-numeric: tabular-nums; }
 .st .pc { font-size: var(--t-sec); color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
 /* Your own row: a soft yellow wash. */
-.st.me { background: var(--accent-soft); margin-inline: calc(-1 * var(--sp-2)); padding-inline: var(--sp-2); border-radius: var(--r-sm); }
+.st.me { background: var(--sunk); margin-inline: calc(-1 * var(--sp-2)); padding-inline: var(--sp-2); border-radius: var(--r-sm); }
 .st.bench .nm { color: var(--muted); font-weight: 400; }
 .slice {
   display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--sp-3); align-items: center; width: 100%; text-align: left;
   background: transparent; border: 0; padding: var(--sp-3) var(--sp-1); min-height: var(--h-lg);
 }
 .slice:hover:not(:disabled):not(.upcoming) { background: var(--hover); }
-.slice[aria-current="true"] { background: var(--accent-soft); border-radius: var(--r-sm); }
+.slice[aria-current="true"] { background: var(--sunk); border-radius: var(--r-sm); }
 .slice .k { font-weight: 500; }
 .slice .k small { display: block; font-size: var(--t-sec); font-weight: 400; color: var(--muted); }
 .slice .r { font: 500 var(--t-sec)/1.2 var(--body); font-variant-numeric: tabular-nums; }
@@ -172,7 +172,7 @@ select.btn { display: inline-block; }
 .kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-6) var(--sp-4); padding-block: var(--sp-2) var(--sp-4); }
 .kpis .hero { grid-column: 1 / -1; }
 .kpi { min-width: 0; display: flex; flex-direction: column; }
-.kpi .v { order: 1; font: 700 var(--t-d1)/1 var(--display); letter-spacing: var(--caps-track); text-transform: uppercase; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kpi .v { order: 1; font: 700 var(--t-d1)/1 var(--display); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kpi .l { order: 2; font: 500 var(--t-sec)/1.4 var(--body); color: var(--ink); display: flex; align-items: center; gap: var(--sp-2); margin-top: var(--sp-2); }
 .kpi .d { order: 3; font-size: var(--t-sec); color: var(--muted); }
 .kpi.hero .v { font-size: var(--t-d3); color: var(--link); }
@@ -195,7 +195,7 @@ select.btn { display: inline-block; }
 .sheet-body { padding-top: var(--sp-1); }
 .grab { width: 40px; height: 4px; border-radius: var(--r-pill); background: var(--axis); margin: var(--sp-2) auto var(--sp-1); }
 .sh { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); padding-block: var(--sp-2); }
-.sh h3 { font: 700 var(--t-h2)/1.1 var(--display); letter-spacing: var(--caps-track); text-transform: uppercase; margin: 0; }
+.sh h3 { font: 700 var(--t-h2)/1.1 var(--display); margin: 0; }
 @media (min-width: 768px) {
   .sheet { left: 50%; right: auto; width: 560px; transform: translateX(-50%); bottom: var(--sp-6); border: 0; border-radius: var(--r-lg); max-height: 84dvh; animation: fade var(--dur-2) var(--ease); }
   .sheet .grab { display: none; }
@@ -257,7 +257,7 @@ select.btn { display: inline-block; }
 
 /* ---------- charts ---------- */
 .chart-head { display: flex; align-items: flex-start; gap: var(--sp-3); margin-bottom: var(--sp-3); }
-.chart-head h3 { font: 700 var(--t-h3)/1.1 var(--display); letter-spacing: var(--caps-track); text-transform: uppercase; margin: 0; }
+.chart-head h3 { font: 700 var(--t-h3)/1.1 var(--display); margin: 0; }
 .chart-head p { font-size: var(--t-sec); line-height: 1.4; color: var(--muted); margin: var(--sp-1) 0 0; }
 .chart-head .toggle { margin-left: auto; display: flex; border: 1px solid var(--axis); border-radius: var(--r-md); overflow: hidden; flex: none; }
 .chart-head .toggle button { border: 0; background: transparent; padding: 0 var(--sp-3); font: 500 var(--t-sec)/1 var(--body); color: var(--muted); min-height: var(--h-sm); }

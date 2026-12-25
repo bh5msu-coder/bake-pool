@@ -8,24 +8,18 @@ import "./styles/components.css";
 import "./styles/screens.css";
 
 // Fonts are files in the repo (latin subsets), so a build never depends on Google Fonts.
-// Barlow for reading, Barlow Condensed for titles and big numbers. Both are self-hosted (SIL OFL, see fonts/OFL-Barlow.txt).
-const barlow = localFont({
+// Hanken Grotesk does everything: reading, titles and numbers. Self-hosted (SIL OFL, see fonts/OFL-HankenGrotesk.txt).
+const hanken = localFont({
   src: [
-    { path: "./fonts/barlow-latin-400-normal.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/barlow-latin-500-normal.woff2", weight: "500", style: "normal" },
-    { path: "./fonts/barlow-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/hanken-grotesk-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/hanken-grotesk-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/hanken-grotesk-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/hanken-grotesk-latin-700-normal.woff2", weight: "700", style: "normal" },
   ],
   display: "swap", variable: "--font-body",
 });
-const barlowCond = localFont({
-  src: [
-    { path: "./fonts/barlow-condensed-latin-600-normal.woff2", weight: "600", style: "normal" },
-    { path: "./fonts/barlow-condensed-latin-700-normal.woff2", weight: "700", style: "normal" },
-  ],
-  display: "swap", variable: "--font-display",
-});
 
-const PAGE_DARK = "#0d1322";
+const PAGE_DARK = "#0e1114";
 const SPLASH = [[430, 932, 3], [393, 852, 3], [428, 926, 3], [390, 844, 3], [375, 812, 3], [414, 896, 2], [375, 667, 2]] as const;
 
 export const metadata: Metadata = {
@@ -50,7 +44,7 @@ const themeScript = `try{var t=localStorage.getItem("bake-theme")||"dark";if(t==
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${barlow.variable} ${barlowCond.variable}`} data-theme="dark" suppressHydrationWarning>
+    <html lang="en" className={hanken.variable} data-theme="dark" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
       <body>
         {children}

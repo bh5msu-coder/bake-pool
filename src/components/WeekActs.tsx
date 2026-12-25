@@ -5,7 +5,7 @@ import { coverMargin, coverText } from "@/lib/cover";
 import { chipClass, colorOf, cvar } from "@/lib/players";
 import { ENTRY, entryPick, fmtRec, grade, humans, labelOf, record, split, type Game, type Week } from "@/lib/scoring";
 import type { LiveGame } from "@/lib/scores";
-import { nameSize, shortName, spreadFor, teamVars } from "@/lib/teams";
+import { shortName, spreadFor } from "@/lib/teams";
 import { IconChevronRight } from "./icons";
 import { useApp } from "./store";
 import { useHop } from "./ui";
@@ -24,6 +24,7 @@ function TeamName({ team }: { team: string }) {
 }
 
 const kickFmt = new Intl.DateTimeFormat("en-US", { weekday: "short", hour: "numeric", minute: "2-digit" });
+const hourFmt = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" });
 
 /** Picks · Live · Recap. The week chooses one on its own; this lets you look at the others. */
 export function ActSwitch({ act, can, onChange }: { act: Act; can: Record<Act, boolean>; onChange(a: Act): void }) {
@@ -38,7 +39,7 @@ export function ActSwitch({ act, can, onChange }: { act: Act; can: Record<Act, b
   );
 }
 
-/** Act 1: a card per game, each team a half in its own colour. Tap a half to pick it; the line above opens the game. */
+/** Act 1: a row per game with a button per team. Tap a team to pick it; the kickoff time opens the game. */
 export function Slip({ secs, as, canPick, live, onMore, onPicked }: {
   secs: Section[]; as: string; canPick: boolean; live: LiveMap; onMore(g: Game): void; onPicked(num: number): void;
 }) {
@@ -47,14 +48,14 @@ export function Slip({ secs, as, canPick, live, onMore, onPicked }: {
     const mine = g.picks[as] === t, l = live.get(g.num);
     const rec = (isHome ? l?.homeRec : l?.awayRec) ?? null;
     return (
-      <button className="mu-side" style={teamVars(t)} disabled={!canPick || !g.id} aria-pressed={mine}
+      <button className="mu-side" disabled={!canPick || !g.id} aria-pressed={mine}
         aria-label={`${t} ${spreadFor(t, g.fav, g.spread)}${rec ? `, record ${rec}` : ""}${mine ? ", your pick" : ""}`}
         onClick={async () => {
           if (mine || !g.id) return;
           const wasBlank = !g.picks[as];
           if (await run("setPick", g.id, as, t) && wasBlank) onPicked(g.num);
         }}>
-        <span className={`nm${nameSize(t)}`}>{t}</span>
+        <span className="nm" title={t}>{t}</span>
         <span className="ln">{spreadFor(t, g.fav, g.spread)}{rec && <small>{rec}</small>}</span>
       </button>
     );
@@ -68,7 +69,7 @@ export function Slip({ secs, as, canPick, live, onMore, onPicked }: {
           return (
             <article key={g.id ?? g.num} className="mu" data-num={g.num} data-blank={g.picks[as] ? undefined : "1"}>
               <button className="mu-meta" onClick={() => onMore(g)} aria-label={`Details for ${g.away} at ${g.home}`}>
-                <span>{start ? kickFmt.format(new Date(start)) : `Game ${g.num}`}</span>
+                <span>{start ? (sec.key.startsWith("day:") ? hourFmt : kickFmt).format(new Date(start)) : `Game ${g.num}`}</span>
                 <span className={`lg ${g.league === "NFL" ? "nfl" : "cfb"}`}>{g.league}</span>
                 <span className="more">Details<IconChevronRight className="icon sm" /></span>
               </button>
@@ -87,9 +88,9 @@ export function SlipDock({ picked, total, due, action }: { picked: number; total
   const next = () => document.querySelector<HTMLElement>('.mu[data-blank="1"]')?.scrollIntoView({ block: "center", behavior: "smooth" });
   return (
     <div className="slip-dock mob-only">
-      <div className="r"><b className="num">{picked}<i> / {total}</i></b><span>{left ? `${left} to go` : "All picked"}{due ? ` · ${due}` : ""}</span></div>
+      <div className="r"><b className="num">{picked}<i> of {total}</i></b><span>{due ?? (left ? `${left} to go` : "All picked")}</span></div>
       <div className="meter" aria-hidden><i style={{ width: `${(picked / Math.max(1, total)) * 100}%` }} /></div>
-      {left ? <button className="cta" onClick={next}>Next unpicked game</button> : action}
+      {left ? <button className="cta next" onClick={next}>Next unpicked game</button> : action}
     </div>
   );
 }
@@ -117,7 +118,7 @@ export function LiveAct({ week, live, visible, onMore }: { week: Week; live: Liv
     .sort((a, b) => (live.get(a.num)?.start ?? "").localeCompare(live.get(b.num)?.start ?? "") || a.num - b.num);
 
   const teamRow = (g: Game, l: LiveGame, t: string, isHome: boolean) => (
-    <div className={`t${sideOf(g) === t ? " ours" : ""}`} style={teamVars(t)}>
+    <div className={`t${sideOf(g) === t ? " ours" : ""}`}>
       <span className="nm">{isHome && <span className="at">@</span>}<TeamName team={t} /></span>
       {visible && (
         <span className="who">{season.players.filter((p) => g.picks[p.id] === t).map((p) => (

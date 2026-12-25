@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.24.0 — 2026-12-25 · Slate and mint redesign
+- **New look on every screen.** Dark graphite page, one mint accent, Hanken Grotesk type in sentence case. No team
+  colours anywhere. The design profile (`.ux-profile.md`) is rewritten to match.
+- **Picks are one row per game.** Kickoff on the left (tap it for details), then a button per team with the line under
+  the name. Your pick gets a soft mint fill and a tick; the other side goes quiet.
+- **Phones show games sooner.** The summary strip above the games is gone and the status block is down to who is in.
+  The dock is one row: your count, the countdown and one button.
+- **Desktop has a labelled sidebar** from 1024px up, and games run two across beside the week panel.
+- Wins are lime green so they do not read as the mint pick colour. Losses stay red.
+- Removed: team-colour fills on matchup cards, the Eliminator ticket and live rows; uppercase captions; the Barlow fonts.
+- Not changed: scoring, the Google Sheet sync, any data or API route. App icons, the splash clip and the shared recap
+  image keep their old colours.
+
 ## 0.23.0 — 2026-12-24 · Game day redesign
 - **New look and layout on every screen.** Navy page, Barlow and Barlow Condensed type, yellow for you and the action.
   The design profile (`.ux-profile.md`) is rewritten to match.
