@@ -1,7 +1,7 @@
 "use client";
 import { elimSummary, elimTeam, humans, isOpen, labelOf, revealed, usedElimTeams, type Week } from "@/lib/scoring";
 import { chipClass, colorOf, cvar } from "@/lib/players";
-import { spreadFor, teamVars } from "@/lib/teams";
+import { spreadFor } from "@/lib/teams";
 import { Header, WeekNav } from "./ui";
 import { useApp } from "./store";
 
@@ -39,7 +39,7 @@ export function ElimTab() {
       <div className="elim-layout">
       <div>
       <section>
-        <div className="ticket" style={teamVars(team)}>
+        <div className="ticket">
           <div className="face">
             <div className="kicker">{labelOf(week)} · group pick to lose</div>
             <div className="team">{hidden && !week.elim.override ? "Hidden until the lock" : team ?? (tied ? "Tied vote" : "No pick yet")}</div>

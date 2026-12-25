@@ -13,7 +13,7 @@ import { EntrySheet } from "./EntrySheet";
 import { IconCheck, IconChevronRight, IconLock } from "./icons";
 import { ActSwitch, Board, clock, LiveAct, Slip, SlipDock, type Act, type Section } from "./WeekActs";
 import { projected, useLive, type LiveMap } from "./useLive";
-import { nameSize, spreadFor, teamVars } from "@/lib/teams";
+import { nameSize, spreadFor } from "@/lib/teams";
 import { RecapCard } from "./Recap";
 import { Header, Sheet, WeekNav } from "./ui";
 import { useApp } from "./store";
@@ -370,7 +370,7 @@ function Status({ week, as, setAs, compact }: { week: Week; as: string; setAs(id
           </div>
         )}
       </div>}
-      <div>
+      {(!compact || isAdmin) && <div>
         <div className="row">
           {isAdmin ? (
             <label className="lab row">
@@ -388,7 +388,7 @@ function Status({ week, as, setAs, compact }: { week: Week; as: string; setAs(id
         <div className="meter" role="progressbar" aria-valuemin={0} aria-valuemax={week.games.length} aria-valuenow={mine}>
           <i style={{ width: `${(mine / Math.max(1, week.games.length)) * 100}%` }} />
         </div>
-      </div>
+      </div>}
       <div className="progress">
         {season.players.map((p) => {
           const n = pickedCount(week, p.id), lk = week.locks?.includes(p.id);
@@ -540,7 +540,7 @@ function GameRow({ game: g, open, hidden, as, live, onMore, onPicked }: {
     const ats = (isHome ? live?.homeAts : live?.awayAts) ?? null;
     const cls = ["mu-side", mine && "mine", coverTeam === t && "cover", finished && coverTeam && coverTeam !== "PUSH" && coverTeam !== t && "out"].filter(Boolean).join(" ");
     return (
-      <button className={cls} style={teamVars(t)} disabled={!open || !g.id} aria-pressed={mine}
+      <button className={cls} disabled={!open || !g.id} aria-pressed={mine}
         aria-label={`${t} ${spreadFor(t, g.fav, g.spread)}${score !== null ? `, ${score} points` : ""}${mine ? ", your pick" : ""}${entry === t ? ", group entry" : ""}${coverTeam === t ? (finished ? ", covered" : ", covering") : ""}`}
         onClick={async () => {
           if (mine || !g.id) return;

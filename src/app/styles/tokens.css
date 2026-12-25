@@ -1,72 +1,73 @@
-/* BAKE Pool design tokens: "Game day" (see .ux-profile.md).
-   Dark-first: a navy page, raised navy panels, and team colours doing the loud work on the matchup cards.
-   Yellow = you / the action, green = win, red = loss, amber = heads-up. Each player keeps a fixed colour.
-   Light theme is the alternate (html[data-theme="light"], set before first paint).
+/* BAKE Pool design tokens: "Slate and mint" (see .ux-profile.md).
+   Dark-first: graphite page, one step lighter for panels, and a single mint accent.
+   Mint = your pick and the one main action. Green = win, red = loss, amber = heads-up. Each player keeps a fixed colour.
+   No team colours anywhere. Light theme is the alternate (html[data-theme="light"], set before first paint).
    Every size, gap, radius and control height in the app comes from the scales below. */
 :root {
-  /* layers: page (L0) < surface (L1 panels) < sunk / hover (L2). Layers are told apart by tone, not by outlines. */
-  --page: #0d1322; --surface: #111a2e; --sunk: #18233b; --hover: #1e2b47;
-  --ink: #e8ebf2; --muted: #9aa6bd; --faint: #8592ab; --rule: #1f2a42; --axis: #3a4a6b;
-  --ring: rgba(255, 255, 255, .07); --control-line: #5a6a8c;
+  /* layers: page (L0) < surface (L1 panels) < sunk / hover (L2). Grays are tinted slightly cool. */
+  --page: #0e1114; --surface: #161a1e; --sunk: #1d2328; --hover: #242b31;
+  --ink: #eef1f3; --muted: #98a2ab; --faint: #87919b; --rule: #242b31; --axis: #3a444d;
+  --ring: rgba(255, 255, 255, .07); --control-line: #5c6771;
   --edge: 0 0 #0000;
-  --shadow-card: 0 0 #0000; --shadow-pop: 0 2px 4px rgba(3, 6, 14, .3), 0 12px 32px rgba(3, 6, 14, .5); --shadow-tip: 0 8px 24px rgba(3, 6, 14, .45);
-  --scrim: rgba(4, 7, 16, .66); --shade: rgba(0, 0, 0, .3);
-  /* the rail and the phone tab bar: one step darker than the page, dark in both themes */
-  --band: #080c17; --band-2: #1b2438; --band-ink: #e8ebf2; --band-muted: #9aa6bd; --band-line: rgba(255, 255, 255, .08);
-  --band-accent: #ffd23f; --band-up: #3fe08f; --band-down: #ff8a8d; --band-signal: #ffb84d;
-  /* accent: yellow fills carry dark text; --link is the same yellow wherever it is text or an outline */
-  --accent: #ffd23f; --accent-ink: #10131a; --accent-soft: #2c2a1c; --link: #ffd23f;
+  --shadow-card: 0 0 #0000; --shadow-pop: 0 2px 4px rgba(4, 6, 8, .3), 0 12px 32px rgba(4, 6, 8, .5); --shadow-tip: 0 8px 24px rgba(4, 6, 8, .45);
+  --scrim: rgba(5, 7, 9, .66); --shade: rgba(0, 0, 0, .3);
+  /* the sidebar and the phone tab bar: one step darker than the page, dark in both themes */
+  --band: #0b0e10; --band-2: #1d2328; --band-ink: #eef1f3; --band-muted: #98a2ab; --band-line: #242b31;
+  --band-accent: #4fd1a1; --band-up: #93d66a; --band-down: #ff8a8d; --band-signal: #ffb84d;
+  /* accent: mint fills carry dark text; --link is the same mint wherever it is text or an outline.
+     A pick is the soft fill with the bright text and line, so the solid fill stays for the one main button. */
+  --accent: #4fd1a1; --accent-ink: #05261a; --accent-soft: #12382b; --accent-line: #2f8f6c; --accent-text: #a4f2d2; --link: #4fd1a1;
   --signal: #ffb84d; --signal-soft: #33270f;
-  --win: #3fe08f; --win-fill: #22c477; --win-soft: #10291f;
+  --win: #93d66a; --win-fill: #6fbf45; --win-soft: #1c2e14;
   --loss: #ff8a8d; --loss-fill: #d8454a; --loss-soft: #341a20; --on-fill: #ffffff;
   --avatar-ink: #0b0b0b;
   --league-nfl: #7fb2ff; --league-cfb: #ffb84d;
-  /* a matchup half nobody picked on a game that has a pick, and the tracks under bars */
-  --dim: #151d30; --dim-ink: #9aa6bd; --track: #24304a; --seg-track: #111a2e; --seg-on: #24304a;
+  /* the side nobody picked on a game that has a pick, and the tracks under bars */
+  --dim: #12161a; --dim-ink: #87919b; --track: #2a3239; --seg-track: #161a1e; --seg-on: #2a3239;
   /* players: categorical slots 1-5, fixed order (never by rank) */
   --p-brad: #4b93ec; --p-andrew: #eb6834; --p-kevin: #1fb981; --p-eric: #eda100; --p-claude: #e87ba4;
-  --p-entry: #e8ebf2; --p-majority: #8592ab; --p-leader: #a59cff; --p-cutoff: #3fe08f;
-  /* diverging (win % around .500): blue <-> red, navy midpoint. Heatmaps run cold (blue) to hot (red). */
-  --div-neg: #ef5b60; --div-mid: #26324d; --div-pos: #3d8bf2;
-  --heat-hot: var(--div-neg); --heat-cold: var(--div-pos); --heat-on-mid: #ffffff; --heat-on-high: #0d1322;
+  --p-entry: #eef1f3; --p-majority: #87919b; --p-leader: #a59cff; --p-cutoff: #93d66a;
+  /* diverging (win % around .500): blue <-> red, graphite midpoint. Heatmaps run cold (blue) to hot (red). */
+  --div-neg: #ef5b60; --div-mid: #2a3239; --div-pos: #3d8bf2;
+  --heat-hot: var(--div-neg); --heat-cold: var(--div-pos); --heat-on-mid: #ffffff; --heat-on-high: #0e1114;
   --team-mix: 62%; --team-lift: #fff;
 
-  /* type: Barlow reads, Barlow Condensed shouts. Three weights of the first, two of the second. */
+  /* type: one family. Titles are sentence case at 700; nothing is set in capitals. */
   --body: var(--font-body), system-ui, -apple-system, "Segoe UI", sans-serif;
-  --display: var(--font-display), var(--font-body), system-ui, sans-serif;
+  --display: var(--body);
   --mono: ui-monospace, "SF Mono", Menlo, monospace;
-  --t-meta: .8125rem; --t-sec: .9375rem; --t-body: 1.0625rem; --t-h3: 1.375rem; --t-h2: 1.625rem; --t-h1: 2rem;
-  --t-d1: 2.75rem; --t-d2: 3.5rem; --t-d3: 4rem;
-  /* small labels are plain sentence case; capitals are kept for the condensed titles */
+  --t-meta: .8125rem; --t-sec: .9375rem; --t-body: 1rem; --t-h3: 1.125rem; --t-h2: 1.25rem; --t-h1: 1.5rem;
+  --t-d1: 1.75rem; --t-d2: 2.25rem; --t-d3: 2.5rem;
   --label: 500 var(--t-meta)/1.4 var(--body); --label-track: 0;
-  --caps-track: .02em;
+  --caps-track: 0;
 
   /* space, corners, control heights */
   --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-6: 24px; --sp-8: 32px; --sp-12: 48px; --sp-16: 64px;
-  --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-pill: 999px;
-  --h-sm: 32px; --h-md: 44px; --h-lg: 52px;
-  --tabs-h: 68px; --head-h: 0px; --rail-w: 96px; --content-max: 640px;
+  --r-sm: 6px; --r-md: 8px; --r-lg: 12px; --r-pill: 999px;
+  --h-sm: 32px; --h-md: 44px; --h-lg: 48px;
+  --tabs-h: 68px; --head-h: 0px; --rail-w: 88px; --content-max: 640px;
 
   /* motion */
   --dur-1: 120ms; --dur-2: 200ms; --dur-3: 320ms; --ease: cubic-bezier(.2, .8, .2, 1);
   color-scheme: dark;
 }
 :root[data-theme="light"] {
-  --page: #eef1f6; --surface: #ffffff; --sunk: #e9edf4; --hover: #f1f4f9;
-  --ink: #0d1322; --muted: #465069; --faint: #5b6680; --rule: #e1e6ef; --axis: #b9c2d3;
-  --ring: rgba(13, 19, 34, .08); --control-line: #77829a;
-  --shadow-card: 0 1px 2px rgba(13, 19, 34, .05), 0 2px 4px rgba(13, 19, 34, .04), 0 8px 16px rgba(13, 19, 34, .04);
-  --shadow-pop: 0 2px 4px rgba(13, 19, 34, .06), 0 8px 16px rgba(13, 19, 34, .08), 0 16px 32px rgba(13, 19, 34, .10);
-  --shadow-tip: 0 1px 2px rgba(13, 19, 34, .05), 0 4px 8px rgba(13, 19, 34, .06), 0 8px 24px rgba(13, 19, 34, .08);
-  --scrim: rgba(13, 19, 34, .45); --shade: rgba(13, 19, 34, .14);
-  --accent: #ffd23f; --accent-ink: #10131a; --accent-soft: #fff3c2; --link: #6b5100;
+  --page: #f3f5f6; --surface: #ffffff; --sunk: #e9edef; --hover: #f0f3f4;
+  --ink: #0e1114; --muted: #4b5560; --faint: #5f6973; --rule: #e1e6e9; --axis: #b9c2c9;
+  --ring: rgba(14, 17, 20, .08); --control-line: #77828c;
+  --shadow-card: 0 1px 2px rgba(14, 17, 20, .05), 0 2px 4px rgba(14, 17, 20, .04), 0 8px 16px rgba(14, 17, 20, .04);
+  --shadow-pop: 0 2px 4px rgba(14, 17, 20, .06), 0 8px 16px rgba(14, 17, 20, .08), 0 16px 32px rgba(14, 17, 20, .10);
+  --shadow-tip: 0 1px 2px rgba(14, 17, 20, .05), 0 4px 8px rgba(14, 17, 20, .06), 0 8px 24px rgba(14, 17, 20, .08);
+  --scrim: rgba(14, 17, 20, .45); --shade: rgba(14, 17, 20, .14);
+  --accent: #0f7a57; --accent-ink: #ffffff; --accent-soft: #dff5ec; --accent-line: #0f7a57; --accent-text: #0a5a40; --link: #0b6548;
   --signal: #8a5a00; --signal-soft: #fdf0d5;
-  --win: #006b2d; --win-fill: #0ca350; --win-soft: #def5e6;
+  --win: #2c6b0f; --win-fill: #4f9a2a; --win-soft: #e6f4dc;
   --loss: #b3262b; --loss-fill: #d63a3f; --loss-soft: #fbe6e7;
   --league-nfl: #1560d4; --league-cfb: #8a5a00;
-  --dim: #e3e8f0; --dim-ink: #465069; --track: #dde3ed; --seg-track: #dde3ed; --seg-on: #ffffff;
-  --p-entry: #0d1322; --p-majority: #858e9a; --p-leader: #6250d6; --p-cutoff: #008300;
-  --div-neg: #d03b3b; --div-mid: #eef0f3; --div-pos: #2a78d6; --heat-on-mid: #0d1322; --heat-on-high: #ffffff;
+  --dim: #eef1f2; --dim-ink: #5f6973; --track: #dde3e6; --seg-track: #dde3e6; --seg-on: #ffffff;
+  --p-entry: #0e1114; --p-majority: #858e9a; --p-leader: #6250d6; --p-cutoff: #2c6b0f;
+  --div-neg: #d03b3b; --div-mid: #eef0f3; --div-pos: #2a78d6; --heat-on-mid: #0e1114; --heat-on-high: #ffffff;
   --team-mix: 100%;
   color-scheme: light;
 }
+@media (min-width: 1024px) { :root { --rail-w: 220px; } }
