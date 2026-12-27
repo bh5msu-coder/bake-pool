@@ -268,6 +268,12 @@ select.btn { display: inline-block; }
 .chart-head .toggle button[aria-pressed="true"] { background: var(--sunk); color: var(--ink); }
 /* Selection hop on the Chart / Table switch, the same marker as the sub-view tabs. */
 .chart-head .toggle { position: relative; }
+.chart-head .toggle + .toggle { margin-left: 0; }
+/* Two switches do not fit beside a title on a phone, so they take their own row. */
+@media (max-width: 520px) { .chart-head:has(.toggle + .toggle) { flex-wrap: wrap; } .chart-head:has(.toggle + .toggle) > div:first-child { flex: 1 0 100%; } .chart-head:has(.toggle + .toggle) .toggle { margin-left: 0; } .chart-head .toggle + .toggle { margin-left: auto; } }
+.grid.o5 td b { font-weight: 600; display: block; }
+.grid.o5 td small { display: block; font-size: var(--t-sec); color: var(--muted); font-weight: 400; }
+.grid.o5 .nm { display: inline-flex; align-items: center; gap: var(--sp-2); font-weight: 500; color: var(--ink); }
 .chart-head .toggle[data-hop]::before {
   content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: var(--hop-w); transform: translateX(var(--hop-x)); background: var(--sunk); pointer-events: none;
 }

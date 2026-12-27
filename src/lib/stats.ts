@@ -131,8 +131,30 @@ export function seasonGrid(games: SG[], who: { id: string; name: string }[]) {
   };
 }
 
-/** Running games over .500, week by week across every season. */
-export function trajectory(games: SG[], who: { id: string; name: string }[]) {
+/** How far above or below .500 a record sits: in games (wins minus losses) or in points of win % (54.2% is +4.2). */
+export type Unit = "games" | "pct";
+export function over500(r: Rec, unit: Unit): number | null {
+  if (!decided(r)) return null;
+  return unit === "games" ? r.w - r.l : Math.round((r.w / decided(r) - 0.5) * 1000) / 10;
+}
+export const fmtOver = (v: number | null, unit: Unit) =>
+  v === null ? "—" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${unit === "games" ? Math.abs(v) : `${Math.abs(v).toFixed(1)}%`}`;
+
+/** Each picker's record over the whole set, then each season, then each league (a column only when the set has more than one). */
+export function over500Grid(games: SG[], who: { id: string; name: string }[]) {
+  const seasons = seasonsOf(games);
+  const leagues = (["NFL", "NCAA"] as const).filter((l) => games.some((g) => g.lg === l));
+  const cols: { label: string; games: SG[] }[] = [{ label: "Total", games }];
+  if (seasons.length > 1) for (const s of seasons) cols.push({ label: s, games: games.filter((g) => g.season === s) });
+  if (leagues.length > 1) for (const l of leagues) cols.push({ label: l === "NFL" ? "NFL" : "CFB", games: games.filter((g) => g.lg === l) });
+  return {
+    cols: cols.map((c) => c.label),
+    rows: who.map((p) => ({ ...p, cells: cols.map((c) => rec(c.games, p.id)) })),
+  };
+}
+
+/** Running distance from .500, week by week across every season: net games, or points of win % so far. */
+export function trajectory(games: SG[], who: { id: string; name: string }[], unit: Unit = "games") {
   const weeks: { wi: number; label: string }[] = [];
   for (const g of games) if (weeks.at(-1)?.wi !== g.wi) weeks.push({ wi: g.wi, label: `${g.season.slice(2)} ${g.week.replace(/^Week /, "W")}` });
   const byWeek = new Map<number, SG[]>();
@@ -140,8 +162,8 @@ export function trajectory(games: SG[], who: { id: string; name: string }[]) {
   return {
     labels: ["Start", ...weeks.map((w) => w.label)],
     series: who.map((p) => {
-      let net = 0;
-      return { ...p, values: [0, ...weeks.map((w) => { const r = rec(byWeek.get(w.wi)!, p.id); net += r.w - r.l; return net; })] };
+      const run: Rec = { w: 0, l: 0, p: 0 };
+      return { ...p, values: [0, ...weeks.map((w) => { const r = rec(byWeek.get(w.wi)!, p.id); run.w += r.w; run.l += r.l; return over500(run, unit) ?? 0; })] };
     }),
   };
 }

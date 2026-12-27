@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import hist from "./history.json";
 import {
-  agreement, allGames, awards, consensus, market, profit, rec, seasonGrid, soloRecords, SPLITS, streaks, teamRecords, tendencies, trajectory,
+  agreement, allGames, awards, consensus, market, profit, rec, seasonGrid, soloRecords, SPLITS, streaks, teamRecords, tendencies, trajectory, fmtOver, over500, over500Grid,
   weekRecords, type HistoryFile, type SG,
 } from "./stats";
 import type { Season } from "./scoring";
@@ -52,6 +52,32 @@ describe("history.json", () => {
     const r = rec(all, "brad");
     expect(t.series[0].values.at(-1)).toBe(r.w - r.l);
     expect(seasonGrid(all, [{ id: "kevin", name: "Kevin" }]).rows[0].cells[0].rec).toBeNull();
+  });
+});
+
+describe("over .500", () => {
+  it("reads a record in games or in points of win %", () => {
+    expect(over500({ w: 54, l: 46, p: 3 }, "games")).toBe(8);
+    expect(over500({ w: 54, l: 46, p: 3 }, "pct")).toBe(4);
+    expect(over500({ w: 1, l: 2, p: 0 }, "pct")).toBe(-16.7);
+    expect(over500({ w: 0, l: 0, p: 2 }, "pct")).toBeNull();
+    expect([fmtOver(4, "pct"), fmtOver(-16.7, "pct"), fmtOver(8, "games"), fmtOver(0, "games"), fmtOver(null, "pct")]).toEqual(["+4.0%", "−16.7%", "+8", "0", "—"]);
+  });
+  it("splits the total by season and league, and the columns add up", () => {
+    const all = allGames(H);
+    const t = over500Grid(all, [{ id: "brad", name: "Brad" }]);
+    expect(t.cols).toEqual(["Total", "2024-25", "2025-26", "NFL", "CFB"]);
+    const [tot, s1, s2, nfl, cfb] = t.rows[0].cells;
+    expect(tot).toEqual(rec(all, "brad"));
+    expect(s1.w + s2.w).toBe(tot.w);
+    expect(nfl.l + cfb.l).toBe(tot.l);
+    const one = over500Grid(all.filter((x) => x.season === "2024-25" && x.lg === "NFL"), [{ id: "brad", name: "Brad" }]);
+    expect(one.cols).toEqual(["Total"]);
+  });
+  it("the percent race ends at the win % over .500", () => {
+    const all = allGames(H);
+    const t = trajectory(all, [{ id: "brad", name: "Brad" }], "pct");
+    expect(t.series[0].values.at(-1)).toBe(over500(rec(all, "brad"), "pct"));
   });
 });
 

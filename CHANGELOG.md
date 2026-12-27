@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.26.0 — 2026-12-27 · Over .500 by percent
+- **Stats has a new "Over .500" table**: each picker's total, then every season, then NFL and CFB, side by side.
+  A Percent / Games switch reads it as win % minus 50 (54.2% shows as +4.2%) or as wins minus losses. The other
+  figure sits under each number. The Season and League filters still narrow it.
+- **The long race follows the same switch**, so the chart can run on win % over .500 instead of games over .500.
+  Percent is the default. The first few weeks of a percent line swing hard because the sample is tiny.
+
 ## 0.25.2 — 2026-12-27 · Completed games move to the bottom of Live
 - **Live view: finished games now sit below the games in progress and the ones still to come**, under "Completed".
   The winner is in bold with the score, and each row says whether the pick covered: Covered, Not covered or Push.
