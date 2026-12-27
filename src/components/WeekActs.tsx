@@ -130,6 +130,14 @@ export function LiveAct({ week, live, visible, onMore }: { week: Week; live: Liv
     </div>
   );
 
+  // One team of a compact row: name, whose pick it is with the line, then the score. The losing side is dimmed.
+  const sideLine = (g: Game, t: string, isHome: boolean, score: number | null, lost: boolean) => (
+    <span className={`ft${lost ? " lost" : ""}`}>
+      <span className="nm">{isHome && <span className="at">@</span>}<TeamName team={t} />{sideOf(g) === t && <em>{whose} {spreadFor(t, g.fav, g.spread)}</em>}</span>
+      {score !== null && <b className="sc">{score}</b>}
+    </span>
+  );
+
   return (<>
     {playing.length ? (<>
       <h2 className="sec-h live"><span className="live-dot" />Swing games<span className="n">closest to the line first</span></h2>
@@ -161,10 +169,10 @@ export function LiveAct({ week, live, visible, onMore }: { week: Week; live: Liv
       <div className="card rows">
         {finals.map((g) => {
           const l = live.get(g.num), t = sideOf(g), cov = g.result ?? l?.covering ?? null;
+          const a = l?.awayScore ?? null, h = l?.homeScore ?? null;
           return (
-            <button key={g.num} className="frow" onClick={() => onMore(g)}>
-              <span className="mu">{g.away}{l && l.awayScore !== null ? <b> {l.awayScore}</b> : ""} · {g.home}{l && l.homeScore !== null ? <b> {l.homeScore}</b> : ""}</span>
-              {t && <small>{whose}: {t}</small>}
+            <button key={g.num} className="frow" onClick={() => onMore(g)} aria-label={`Details for ${g.away} at ${g.home}`}>
+              <span className="fteams">{sideLine(g, g.away, false, a, a !== null && h !== null && a < h)}{sideLine(g, g.home, true, h, a !== null && h !== null && h < a)}</span>
               {resTag(grade(t ?? undefined, cov))}
             </button>
           );
@@ -175,11 +183,10 @@ export function LiveAct({ week, live, visible, onMore }: { week: Week; live: Liv
       <h2 className="sec-h">Still to come<span className="n">{later.length}</span></h2>
       <div className="card rows">
         {later.map((g) => {
-          const l = live.get(g.num), t = sideOf(g);
+          const l = live.get(g.num);
           return (
-            <button key={g.num} className="frow" onClick={() => onMore(g)}>
-              <span className="mu">{g.away} at {g.home}</span>
-              {t && <small>{whose}: {t} {spreadFor(t, g.fav, g.spread)}</small>}
+            <button key={g.num} className="frow" onClick={() => onMore(g)} aria-label={`Details for ${g.away} at ${g.home}`}>
+              <span className="fteams">{sideLine(g, g.away, false, null, false)}{sideLine(g, g.home, true, null, false)}</span>
               <span className="when">{l?.start ? kickFmt.format(new Date(l.start)) : `Game ${g.num}`}</span>
             </button>
           );
