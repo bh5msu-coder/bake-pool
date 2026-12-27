@@ -1,6 +1,6 @@
 "use client";
 // The Week screen's three acts: the Slip (before lock), the live view (games on) and the board (who took which side).
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { coverMargin, coverText } from "@/lib/cover";
 import { chipClass, colorOf, cvar } from "@/lib/players";
 import { ENTRY, entryPick, fmtRec, grade, humans, labelOf, record, split, type Game, type Week } from "@/lib/scoring";
@@ -89,7 +89,7 @@ export function SlipDock({ picked, total, due, action }: { picked: number; total
   return (
     <div className="slip-dock mob-only">
       <div className="r"><b className="num">{picked}<i> of {total}</i></b><span>{due ?? (left ? `${left} to go` : "All picked")}</span></div>
-      <div className="meter" aria-hidden><i style={{ width: `${(picked / Math.max(1, total)) * 100}%` }} /></div>
+      <div className="meter" aria-hidden><i style={{ "--v": picked / Math.max(1, total) } as CSSProperties} /></div>
       {left ? <button className="cta next" onClick={next}>Next unpicked game</button> : action}
     </div>
   );

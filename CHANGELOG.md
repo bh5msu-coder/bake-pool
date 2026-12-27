@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.25.0 — 2026-12-27 · Phone fixes and desktop motion
+- **Phones: taps no longer leave a button looking hovered.** Hover styles now apply only on devices with a pointer.
+- **Phones: the "Picking as" menu no longer zooms the page** on an iPhone (fields are 16px on touch screens), and
+  double-tap zoom is off on controls.
+- **Phones: the four Pool sub-views fit across**; "Breakdowns" was cut off. Stats filters are a label over one row of
+  choices instead of wrapping under the label.
+- **Phones: on Eliminator your vote list comes straight after the vote tally.** The season history moved below it.
+- **Phones: the first game sits 8px higher**, and the Chart / Table switch, the "Picking as" menu and heatmap cells are
+  44px tall on touch screens.
+- **Desktop: the sidebar marker slides to the section you open**, and the Chart / Table switch uses the same marker.
+- **Desktop: a section's figures and panels settle in** 30ms apart when it opens (290ms in all). Sub-views and
+  filters still switch at once.
+- **Line charts draw once when they appear**, the pick tick pops in, progress bars slide as you pick, and a desktop
+  dialog rises 8px into place.
+- Reduced motion turns all of it off. Presentation only: picks, scoring, the Google Sheet sync and every API route
+  are unchanged.
+
 ## 0.24.0 — 2026-12-25 · Slate and mint redesign
 - **New look on every screen.** Dark graphite page, one mint accent, Hanken Grotesk type in sentence case. No team
   colours anywhere. The design profile (`.ux-profile.md`) is rewritten to match.

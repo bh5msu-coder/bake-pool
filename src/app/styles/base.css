@@ -9,6 +9,12 @@ body {
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: default; }
+/* Phones: no double-tap zoom on controls, and no zoom when a field is focused (iOS zooms any field under 16px). */
+button, a, select, summary, label { touch-action: manipulation; }
+@media (pointer: coarse) {
+  select, select.btn, input:not([role="switch"]) { font-size: 1rem; }
+  select.btn.sm { min-height: var(--h-md); }
+}
 b, strong { font-weight: 600; }
 small { font-size: var(--t-meta); }
 :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
@@ -45,6 +51,9 @@ small { font-size: var(--t-meta); }
 @keyframes fade { from { opacity: 0; } }
 @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 8px); } }
 @keyframes settle { from { opacity: 0; transform: translateY(8px); } }
+@keyframes tick-in { from { opacity: 0; transform: scale(.6); } }
+@keyframes pop-in { from { opacity: 0; transform: translate(-50%, 8px) scale(.98); } }
+@keyframes draw { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
 @keyframes shimmer { to { background-position: -150% 0; } }
 /* One rule for people who ask their device for less motion. */
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
