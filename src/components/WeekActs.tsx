@@ -95,8 +95,9 @@ export function SlipDock({ picked, total, due, action }: { picked: number; total
   );
 }
 
-const resTag = (r: ReturnType<typeof grade>) =>
-  r ? <span className={`tag ${r === "W" ? "win" : r === "L" ? "loss" : "signal"}`}>{r === "W" ? "Win" : r === "L" ? "Loss" : "Push"}</span> : null;
+// Whether the pick beat the spread. The row's bold team is who won the game, which is a different question.
+const coverTag = (r: ReturnType<typeof grade>) =>
+  r ? <span className={`tag ${r === "W" ? "win" : r === "L" ? "loss" : "signal"}`}>{r === "W" ? "Covered" : r === "L" ? "Not covered" : "Push"}</span> : null;
 
 /** Act 2: games being played, closest to the line first, then what is done and what is still to come. */
 export function LiveAct({ week, live, visible, onMore }: { week: Week; live: LiveMap; visible: boolean; onMore(g: Game): void }) {
@@ -130,6 +131,10 @@ export function LiveAct({ week, live, visible, onMore }: { week: Week; live: Liv
     </div>
   );
 
+  // Completed header: how the finished picks went against the spread, or just the count when there are no picks.
+  const grades = finals.map((g) => grade(sideOf(g) ?? undefined, g.result ?? live.get(g.num)?.covering ?? null));
+  const won = grades.filter((r) => r === "W").length, lost = grades.filter((r) => r === "L").length;
+  const tally = won + lost > 0 ? `${won} covered · ${lost} not` : finals.length;
   // One team of a compact row: name, whose pick it is with the line, then the score. The losing side is dimmed.
   const sideLine = (g: Game, t: string, isHome: boolean, score: number | null, lost: boolean) => (
     <span className={`ft${lost ? " lost" : ""}`}>
@@ -162,23 +167,8 @@ export function LiveAct({ week, live, visible, onMore }: { week: Week; live: Liv
         })}
       </div>
     </>) : (
-      <div className="empty tight"><b>No games on right now</b>{later.length ? "The next kickoffs are listed below." : "Every game is final."}</div>
+      <div className="empty tight"><b>No games on right now</b>{later.length ? "The next kickoffs are listed below." : "Every game is complete."}</div>
     )}
-    {finals.length > 0 && (<>
-      <h2 className="sec-h">Final<span className="n">{finals.length}</span></h2>
-      <div className="card rows">
-        {finals.map((g) => {
-          const l = live.get(g.num), t = sideOf(g), cov = g.result ?? l?.covering ?? null;
-          const a = l?.awayScore ?? null, h = l?.homeScore ?? null;
-          return (
-            <button key={g.num} className="frow" onClick={() => onMore(g)} aria-label={`Details for ${g.away} at ${g.home}`}>
-              <span className="fteams">{sideLine(g, g.away, false, a, a !== null && h !== null && a < h)}{sideLine(g, g.home, true, h, a !== null && h !== null && h < a)}</span>
-              {resTag(grade(t ?? undefined, cov))}
-            </button>
-          );
-        })}
-      </div>
-    </>)}
     {later.length > 0 && (<>
       <h2 className="sec-h">Still to come<span className="n">{later.length}</span></h2>
       <div className="card rows">
@@ -188,6 +178,21 @@ export function LiveAct({ week, live, visible, onMore }: { week: Week; live: Liv
             <button key={g.num} className="frow" onClick={() => onMore(g)} aria-label={`Details for ${g.away} at ${g.home}`}>
               <span className="fteams">{sideLine(g, g.away, false, null, false)}{sideLine(g, g.home, true, null, false)}</span>
               <span className="when">{l?.start ? kickFmt.format(new Date(l.start)) : `Game ${g.num}`}</span>
+            </button>
+          );
+        })}
+      </div>
+    </>)}
+    {finals.length > 0 && (<>
+      <h2 className="sec-h">Completed<span className="n">{tally}</span></h2>
+      <div className="card rows">
+        {finals.map((g) => {
+          const l = live.get(g.num), t = sideOf(g), cov = g.result ?? l?.covering ?? null;
+          const a = l?.awayScore ?? null, h = l?.homeScore ?? null;
+          return (
+            <button key={g.num} className="frow" onClick={() => onMore(g)} aria-label={`Details for ${g.away} at ${g.home}`}>
+              <span className="fteams">{sideLine(g, g.away, false, a, a !== null && h !== null && a < h)}{sideLine(g, g.home, true, h, a !== null && h !== null && h < a)}</span>
+              {coverTag(grade(t ?? undefined, cov))}
             </button>
           );
         })}

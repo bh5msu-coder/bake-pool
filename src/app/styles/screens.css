@@ -401,6 +401,8 @@ div.recap-preview { height: 56dvh; padding: var(--sp-4); }
 .ft .sc { font: 700 var(--t-body)/1 var(--display); font-variant-numeric: tabular-nums; min-width: 28px; text-align: right; }
 .ft.lost .nm, .ft.lost .sc { font-weight: 400; color: var(--muted); }
 .frow .tag, .frow .when { margin-left: auto; flex: none; }
+/* One width for Covered, Not covered and Push, so the scores line up down the list. */
+.frow .tag { min-width: 5.75rem; text-align: center; justify-content: center; }
 .frow .when { font-size: var(--t-meta); color: var(--muted); white-space: nowrap; }
 .games > .lv { margin: 0; }
 @media (min-width: 1280px) {

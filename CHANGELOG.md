@@ -7,6 +7,11 @@
 - **The long race follows the same switch**, so the chart can run on win % over .500 instead of games over .500.
   Percent is the default. The first few weeks of a percent line swing hard because the sample is tiny.
 
+## 0.25.2 — 2026-12-27 · Completed games move to the bottom of Live
+- **Live view: finished games now sit below the games in progress and the ones still to come**, under "Completed".
+  The winner is in bold with the score, and each row says whether the pick covered: Covered, Not covered or Push.
+  The heading counts them, for example "4 covered · 2 not".
+
 ## 0.25.1 — 2026-12-27 · Live view rows rebuilt
 - **Fixed: the Final list on the Live view was scrambled**, with scores overlapping team names. Its rows reused a
   class name that the picks screen also styles. Each finished game is now two lines, a team and its score per line,
