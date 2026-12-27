@@ -190,11 +190,18 @@ export function LiveAct({ week, live, visible, onMore }: { week: Week; live: Liv
 }
 
 /** The whole week in one grid: a row per game, a column for the entry and each picker. The filled slot is the side they took. */
-export function Board({ week, games, onMore }: { week: Week; games: Game[]; onMore(g: Game): void }) {
+export function Board({ week, games, live, onMore }: { week: Week; games: Game[]; live: LiveMap; onMore(g: Game): void }) {
   const { season, me } = useApp();
   const ids = humans(season.players).map((p) => p.id);
   const cols = [{ id: ENTRY, name: "Entry", initial: "" }, ...season.players.map((p) => ({ id: p.id, name: p.name, initial: p.initial }))];
   const pickOf = (g: Game, id: string) => (id === ENTRY ? entryPick(g, ids) : g.picks[id]) ?? null;
+  // A finished game's score, each team's on its own line; the winner's is the brighter one.
+  const scoreOf = (g: Game, isHome: boolean) => {
+    const l = live.get(g.num);
+    if (!l || l.state === "pre" || l.awayScore === null || l.homeScore === null) return null;
+    const mine = isHome ? l.homeScore : l.awayScore, theirs = isHome ? l.awayScore : l.homeScore;
+    return <em className={`sc${l.state === "post" && mine < theirs ? " lost" : ""}`}>{mine}</em>;
+  };
   const slot = (g: Game, pick: string | null, t: string) => {
     if (pick !== t) return <i />;
     const r = grade(pick, g.result);
@@ -214,8 +221,8 @@ export function Board({ week, games, onMore }: { week: Week; games: Game[]; onMo
             {games.map((g) => (
               <tr key={g.num}>
                 <th scope="row"><button onClick={() => onMore(g)} aria-label={`Details for ${g.away} at ${g.home}`}>
-                  <span><span className="tn"><TeamName team={g.away} /></span><b>{spreadFor(g.away, g.fav, g.spread)}</b></span>
-                  <span><span className="tn"><span className="at">@</span><TeamName team={g.home} /></span><b>{spreadFor(g.home, g.fav, g.spread)}</b></span>
+                  <span><span className="tn"><TeamName team={g.away} /></span><b>{spreadFor(g.away, g.fav, g.spread)}</b>{scoreOf(g, false)}</span>
+                  <span><span className="tn"><span className="at">@</span><TeamName team={g.home} /></span><b>{spreadFor(g.home, g.fav, g.spread)}</b>{scoreOf(g, true)}</span>
                 </button></th>
                 {cols.map((c) => {
                   const pick = pickOf(g, c.id), r = grade(pick ?? undefined, g.result);

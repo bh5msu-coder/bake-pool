@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.25.0 — 2026-12-27 · Phone fixes and desktop motion
+## 0.25.0 — 2026-12-27 · Phone fixes, desktop motion and final scores
 - **Phones: taps no longer leave a button looking hovered.** Hover styles now apply only on devices with a pointer.
 - **Phones: the "Picking as" menu no longer zooms the page** on an iPhone (fields are 16px on touch screens), and
   double-tap zoom is off on controls.
@@ -14,8 +14,12 @@
   filters still switch at once.
 - **Line charts draw once when they appear**, the pick tick pops in, progress bars slide as you pick, and a desktop
   dialog rises 8px into place.
-- Reduced motion turns all of it off. Presentation only: picks, scoring, the Google Sheet sync and every API route
-  are unchanged.
+- **Final scores stay on a finished week**, on phones and desktops. Before, scores were only fetched while a week was
+  still being graded, so they vanished once every game was final. A graded week now asks ESPN once (cached for an
+  hour) and shows the score on each game card, in the game's details and in a new score column on the recap board.
+  On phones the board shows name and score; the spread stays on the Picks view and in the details.
+- Reduced motion turns all of it off. Picks, scoring and the Google Sheet sync are unchanged, and no data is written. The only API change is
+  `/api/scores` caching a graded week for an hour.
 
 ## 0.24.0 — 2026-12-25 · Slate and mint redesign
 - **New look on every screen.** Dark graphite page, one mint accent, Hanken Grotesk type in sentence case. No team

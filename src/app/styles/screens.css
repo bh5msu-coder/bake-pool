@@ -414,6 +414,9 @@ div.recap-preview { height: 56dvh; padding: var(--sp-4); }
 .bb tbody th .tn { overflow: hidden; text-overflow: ellipsis; }
 @media (hover: hover) { .bb tbody th button:hover { color: var(--link); } }
 .bb tbody th b { font: 600 var(--t-sec)/1 var(--display); color: var(--muted); font-variant-numeric: tabular-nums; }
+/* Final score: its own column at the right of the game cell, digits lined up. */
+.bb tbody th .sc { margin-left: auto; padding-left: var(--sp-2); min-width: 32px; text-align: right; font: 700 var(--t-sec)/1 var(--display); font-style: normal; font-variant-numeric: tabular-nums; color: var(--ink); }
+.bb tbody th .sc.lost { color: var(--muted); font-weight: 500; }
 .bb tbody th .at { color: var(--faint); margin-right: var(--sp-1); }
 .bb .me { background: var(--sunk); }
 .bcell { display: inline-grid; gap: 2px; width: 28px; vertical-align: middle; }
@@ -426,10 +429,13 @@ div.recap-preview { height: 56dvh; padding: var(--sp-4); }
 @media (max-width: 767px) {
   .bb .long, .bb thead th .dot { display: none; }
   .bb .short { display: inline; }
-  .bb tfoot td { font-size: var(--t-sec); }
   .bb td, .bb thead th { padding-inline: 2px; }
   .bcell { width: 24px; }
-  .bb tbody th button { max-width: 148px; }
+  .bb tfoot td { font-size: var(--t-meta); }
+  .bb tbody th button { max-width: none; padding-right: var(--sp-1); font-size: .875rem; }
+  /* Phones have room for the name and the score, not the spread as well; the spread is on the Picks view and in the game's details. */
+  .bb tbody th span:has(> .sc) > b { display: none; }
+  .bb tbody th .sc { min-width: 24px; padding-left: 0; }
 }
 
 /* ---------- opening a section (desktops) ---------- */

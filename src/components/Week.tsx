@@ -178,11 +178,11 @@ export function WeekTab() {
           {act === "picks" && open && <div className="mob-only"><Status week={week} as={as} setAs={setAs} compact /></div>}
           {act === "recap" && (<>
             <div className="mob-only gap-s"><RecapCard week={week} /></div>
-            <Board week={week} games={proj} onMore={setDetail} />
+            <Board week={week} games={proj} live={live} onMore={setDetail} />
           </>)}
           {act === "live" && (<>
             <LiveAct week={week} live={live} visible={visible} onMore={setDetail} />
-            {visible && <Board week={week} games={proj} onMore={setDetail} />}
+            {visible && <Board week={week} games={proj} live={live} onMore={setDetail} />}
           </>)}
           {act === "picks" && <section>
             {(open || isAdmin) && (
