@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.26.0 — 2026-12-27 · Smoke and ember colours
+- **New colour scheme: smoky charcoal, a black sidebar and one red accent.** Layout, type and spacing are unchanged.
+- **Red is the main button, the brand tile, the pick meter and the current nav item.** It is never text in the page,
+  so red text still only means a loss. Losses moved to a rose red so they sit apart from the button red.
+- **Your pick is now chalk**: a raised tone with a white line and tick, instead of a mint fill.
+- **Chart bars are neutral gray** (they were the accent colour, which would now read as a loss).
+- **App icon, splash screens and the recap image match**: charcoal tile, white BAKE, red bar. These still had the
+  blue and green from before the last two redesigns.
+- Light theme recoloured to match: warm ash page, black sidebar, darker red.
+
 ## 0.25.1 — 2026-12-27 · Live view rows rebuilt
 - **Fixed: the Final list on the Live view was scrambled**, with scores overlapping team names. Its rows reused a
   class name that the picks screen also styles. Each finished game is now two lines, a team and its score per line,

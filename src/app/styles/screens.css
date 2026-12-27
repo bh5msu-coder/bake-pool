@@ -62,7 +62,7 @@
 .mu-side .nm, .mu-side .nm.md, .mu-side .nm.sm { font: 600 .875rem/1.3 var(--body); min-width: 0; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mu-side .ln { font: 500 var(--t-meta)/1.3 var(--body); color: var(--muted); font-variant-numeric: tabular-nums; display: flex; align-items: baseline; gap: var(--sp-2); }
 .mu-side .ln small { font: 400 .75rem/1.3 var(--body); }
-/* The side you took: soft mint fill, mint line and a tick. The side you passed on goes quiet. */
+/* The side you took: raised chalk fill, chalk line and a tick. The side you passed on goes quiet. */
 .mu-side[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent-text); padding-right: var(--sp-8); }
 .mu-side[aria-pressed="true"] .ln { color: inherit; }
 .mu-side[aria-pressed="true"]::after {
@@ -247,7 +247,7 @@ div.recap-preview { height: 56dvh; padding: var(--sp-4); }
 }
 .awards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--sp-3); }
 .award { padding: var(--sp-4); min-width: 0; }
-.award h4::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c, var(--accent)); margin-right: var(--sp-2); }
+.award h4::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c, var(--bar)); margin-right: var(--sp-2); }
 .award h4 { margin: 0; font: 700 var(--t-h3)/1.1 var(--display); }
 .award .bl { font-size: var(--t-sec); color: var(--muted); }
 .award .who { margin-top: var(--sp-3); font: 600 var(--t-body)/1.3 var(--body); display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
@@ -258,7 +258,7 @@ div.recap-preview { height: 56dvh; padding: var(--sp-4); }
 .login .card { width: 100%; max-width: 384px; padding: var(--sp-6); }
 .login h1 { font: 700 var(--t-d2)/1 var(--display); margin: 0 0 var(--sp-1); }
 .login h1 em { font-style: normal; color: var(--link); }
-.intro { position: fixed; inset: 0; z-index: 50; padding: 0; border: 0; background: #0e1114; cursor: pointer; transition: opacity var(--dur-3) var(--ease); }
+.intro { position: fixed; inset: 0; z-index: 50; padding: 0; border: 0; background: #0e0d0d; cursor: pointer; transition: opacity var(--dur-3) var(--ease); }
 /* Invisible and click-through until the clip is really playing, and again while it fades out. */
 .intro.waiting, .intro.leaving { opacity: 0; pointer-events: none; }
 .intro.waiting { transition: none; }
@@ -333,7 +333,7 @@ div.recap-preview { height: 56dvh; padding: var(--sp-4); }
 .lv, .rows { padding: 0; overflow: hidden; }
 .slip-dock {
   position: fixed; left: 0; right: 0; bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom, 0px)); z-index: 20;
-  background: var(--band); color: var(--band-ink); box-shadow: 0 -8px 24px rgba(4, 6, 8, .35);
+  background: var(--band); color: var(--band-ink); box-shadow: 0 -8px 24px rgba(4, 3, 3, .35);
   padding: var(--sp-3) calc(var(--sp-4) + env(safe-area-inset-right, 0px)) var(--sp-3) calc(var(--sp-4) + env(safe-area-inset-left, 0px)); display: grid; gap: var(--sp-2);
 }
 /* One row: the count with the countdown under it, then the button. The meter is a thin line along the top edge. */
@@ -344,7 +344,7 @@ div.recap-preview { height: 56dvh; padding: var(--sp-4); }
 .slip-dock .meter { position: absolute; left: 0; right: 0; top: 0; height: 3px; border-radius: 0; background: var(--band-2); }
 .slip-dock .meter > i { border-radius: 0; }
 .slip-dock .cta:disabled { color: var(--band-muted); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
-/* Until every game is picked the button only scrolls, so it is an outline; the solid mint is kept for Lock. */
+/* Until every game is picked the button only scrolls, so it is an outline; the solid red is kept for Lock. */
 .slip-dock .cta.next { background: transparent; color: var(--band-ink); box-shadow: inset 0 0 0 1px var(--control-line); }
 @media (min-width: 768px) and (max-width: 1023px) { .slip-dock { left: var(--rail-w); bottom: 0; padding-bottom: calc(var(--sp-3) + env(safe-area-inset-bottom, 0px)); } }
 @media (max-width: 767px) {

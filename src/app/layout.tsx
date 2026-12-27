@@ -19,7 +19,7 @@ const hanken = localFont({
   display: "swap", variable: "--font-body",
 });
 
-const PAGE_DARK = "#0e1114";
+const PAGE_DARK = "#0e0d0d";
 const SPLASH = [[430, 932, 3], [393, 852, 3], [428, 926, 3], [390, 844, 3], [375, 812, 3], [414, 896, 2], [375, 667, 2]] as const;
 
 export const metadata: Metadata = {

@@ -314,7 +314,7 @@ select.btn { display: inline-block; }
 .scale i { height: 8px; width: 144px; border-radius: var(--r-pill); background: linear-gradient(90deg, var(--heat-cold), var(--div-mid), var(--heat-hot)); }
 .bars .b { display: grid; grid-template-columns: 112px 1fr 64px; gap: var(--sp-3); align-items: center; min-height: var(--h-sm); font-size: var(--t-sec); }
 .bars .track { height: 16px; position: relative; }
-.bars .fill { display: block; height: 100%; border-radius: 0 var(--r-sm) var(--r-sm) 0; background: var(--c, var(--accent)); min-width: 2px; }
+.bars .fill { display: block; height: 100%; border-radius: 0 var(--r-sm) var(--r-sm) 0; background: var(--c, var(--bar)); min-width: 2px; }
 .bars .v { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
 .bars .sub { font-size: var(--t-meta); color: var(--faint); font-weight: 400; display: block; }
 

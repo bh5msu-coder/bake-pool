@@ -118,7 +118,7 @@ function Overview({ data, us }: { data: LeagueView; us?: Row }) {
         {shown.map((r) => (
           <div className="b" key={r.entry} style={r.entry === data.entry ? { fontWeight: 600 } : undefined}>
             <span>{r.entry}<span className="sub">{rankText(r)} · {r.total} W</span></span>
-            <span className="track"><span className="fill" style={{ display: "block", width: `${r.odds.pMoney * 100}%`, ["--c" as string]: r.entry === data.entry ? "var(--ink)" : "var(--accent)" } as CSSProperties} /></span>
+            <span className="track"><span className="fill" style={{ display: "block", width: `${r.odds.pMoney * 100}%`, ["--c" as string]: r.entry === data.entry ? "var(--ink)" : "var(--bar)" } as CSSProperties} /></span>
             <span className="v">{pct(r.odds.pMoney)}<span className="sub">win {pct(r.odds.pFirst)}</span></span>
           </div>
         ))}
@@ -214,7 +214,7 @@ function MoneyElim({ data }: { data: LeagueView }) {
         {data.money.map((m) => (
           <div className="b" key={m.entry} style={m.entry === data.entry ? { fontWeight: 600 } : undefined}>
             <span>{m.entry}</span>
-            <span className="track"><span className="fill" style={{ display: "block", width: `${(m.total / max) * 100}%`, ["--c" as string]: m.entry === data.entry ? "var(--ink)" : "var(--accent)" } as CSSProperties} /></span>
+            <span className="track"><span className="fill" style={{ display: "block", width: `${(m.total / max) * 100}%`, ["--c" as string]: m.entry === data.entry ? "var(--ink)" : "var(--bar)" } as CSSProperties} /></span>
             <span className="v">{usd(m.total)}</span>
           </div>
         ))}

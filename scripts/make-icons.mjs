@@ -2,20 +2,20 @@
 // (sharp is already a dev dependency). Output goes to public/.
 import sharp from "sharp";
 
-const PAGE = "#0a0d12", BLUE = "#1560d4", GREEN = "#2ee68a";
+const PAGE = "#0e0d0d", TILE = "#181717", RED = "#d6302a";
 
 /**
- * The same mark the app has always had (the word BAKE over a bar), in the Stadium Night colours:
- * bright blue tile, white letters, green bar. `pad` is the empty margin around the tile, 0-0.5;
+ * The same mark the app has always had (the word BAKE over a bar), in the Smoke and ember colours:
+ * charcoal tile, white letters, red bar. `pad` is the empty margin around the tile, 0-0.5;
  * `bg` fills that margin (leave it null for a full-bleed tile).
  */
 const mark = (size, pad, bg) => {
   const m = size * pad, s = size - 2 * m;
   return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
-    <rect width="${size}" height="${size}" fill="${bg ?? BLUE}"/>
-    ${bg ? `<rect x="${m}" y="${m}" width="${s}" height="${s}" rx="${s * 0.22}" fill="${BLUE}"/>` : ""}
+    <rect width="${size}" height="${size}" fill="${bg ?? TILE}"/>
+    ${bg ? `<rect x="${m}" y="${m}" width="${s}" height="${s}" rx="${s * 0.22}" fill="${TILE}"/>` : ""}
     <text x="${size / 2}" y="${m + s * 0.585}" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="800" font-size="${s * 0.33}" fill="#ffffff">BAKE</text>
-    <rect x="${m + s * 0.27}" y="${m + s * 0.66}" width="${s * 0.46}" height="${s * 0.05}" rx="${s * 0.025}" fill="${GREEN}"/>
+    <rect x="${m + s * 0.27}" y="${m + s * 0.66}" width="${s * 0.46}" height="${s * 0.05}" rx="${s * 0.025}" fill="${RED}"/>
   </svg>`);
 };
 
@@ -24,7 +24,7 @@ const png = (svg, file) => sharp(svg).png().toFile(`public/${file}`);
 await png(mark(192, 0, null), "icon-192.png");
 await png(mark(512, 0, null), "icon-512.png");
 // Maskable: Android crops to a circle or squircle, so the mark sits inside the middle 60% on a full-bleed background.
-await png(mark(512, 0.14, BLUE), "icon-maskable-512.png");
+await png(mark(512, 0.14, TILE), "icon-maskable-512.png");
 // iPhone home screen: no transparency, iOS rounds the corners itself.
 await png(mark(180, 0, null), "apple-icon.png");
 await png(mark(48, 0, null), "favicon.png");

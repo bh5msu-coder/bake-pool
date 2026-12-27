@@ -1,35 +1,38 @@
-/* BAKE Pool design tokens: "Slate and mint" (see .ux-profile.md).
-   Dark-first: graphite page, one step lighter for panels, and a single mint accent.
-   Mint = your pick and the one main action. Green = win, red = loss, amber = heads-up. Each player keeps a fixed colour.
+/* BAKE Pool design tokens: "Smoke and ember" (see .ux-profile.md).
+   Dark-first: smoky charcoal page, a black sidebar, and one ember red accent.
+   Red = the one main action and where you are in the nav. It is only ever a solid fill or an icon, never text,
+   so it cannot be read as a loss. Your pick = chalk (a raised tone, white line and tick). Green = win,
+   rose = loss (text and soft tags only), amber = heads-up. Each player keeps a fixed colour.
    No team colours anywhere. Light theme is the alternate (html[data-theme="light"], set before first paint).
    Every size, gap, radius and control height in the app comes from the scales below. */
 :root {
-  /* layers: page (L0) < surface (L1 panels) < sunk / hover (L2). Grays are tinted slightly cool. */
-  --page: #0e1114; --surface: #161a1e; --sunk: #1d2328; --hover: #242b31;
-  --ink: #eef1f3; --muted: #98a2ab; --faint: #87919b; --rule: #242b31; --axis: #3a444d;
-  --ring: rgba(255, 255, 255, .07); --control-line: #5c6771;
+  /* layers: page (L0) < surface (L1 panels) < sunk / hover (L2). Grays are tinted slightly warm, toward the red. */
+  --page: #0e0d0d; --surface: #181717; --sunk: #201f1f; --hover: #292727;
+  --ink: #f2efee; --muted: #a39d9b; --faint: #8f8987; --rule: #292727; --axis: #454140;
+  --ring: rgba(255, 255, 255, .07); --control-line: #6b6564;
   --edge: 0 0 #0000;
-  --shadow-card: 0 0 #0000; --shadow-pop: 0 2px 4px rgba(4, 6, 8, .3), 0 12px 32px rgba(4, 6, 8, .5); --shadow-tip: 0 8px 24px rgba(4, 6, 8, .45);
-  --scrim: rgba(5, 7, 9, .66); --shade: rgba(0, 0, 0, .3);
-  /* the sidebar and the phone tab bar: one step darker than the page, dark in both themes */
-  --band: #0b0e10; --band-2: #1d2328; --band-ink: #eef1f3; --band-muted: #98a2ab; --band-line: #242b31;
-  --band-accent: #4fd1a1; --band-up: #93d66a; --band-down: #ff8a8d; --band-signal: #ffb84d;
-  /* accent: mint fills carry dark text; --link is the same mint wherever it is text or an outline.
-     A pick is the soft fill with the bright text and line, so the solid fill stays for the one main button. */
-  --accent: #4fd1a1; --accent-ink: #05261a; --accent-soft: #12382b; --accent-line: #2f8f6c; --accent-text: #a4f2d2; --link: #4fd1a1;
+  --shadow-card: 0 0 #0000; --shadow-pop: 0 2px 4px rgba(4, 3, 3, .3), 0 12px 32px rgba(4, 3, 3, .5); --shadow-tip: 0 8px 24px rgba(4, 3, 3, .45);
+  --scrim: rgba(6, 5, 5, .66); --shade: rgba(0, 0, 0, .3);
+  /* the sidebar and the phone tab bar: black, in both themes */
+  --band: #080808; --band-2: #201f1f; --band-ink: #f2efee; --band-muted: #a39d9b; --band-line: #292727;
+  --band-accent: #ff6b5e; --band-up: #93d66a; --band-down: #ff8c9b; --band-signal: #ffb84d;
+  /* accent: ember red fills carry white text. --link (text links, outlines, focus) is chalk, not red, so red text
+     always means a loss. A pick is a raised tone with a chalk line, so the red fill stays for the one main button. */
+  --accent: #d6302a; --accent-ink: #ffffff; --accent-soft: #34312f; --accent-line: #cfc8c5; --accent-text: #ffffff; --link: #f2efee;
+  --bar: #8f8987;
   --signal: #ffb84d; --signal-soft: #33270f;
   --win: #93d66a; --win-fill: #6fbf45; --win-soft: #1c2e14;
-  --loss: #ff8a8d; --loss-fill: #d8454a; --loss-soft: #341a20; --on-fill: #ffffff;
+  --loss: #ff8c9b; --loss-fill: #c93a52; --loss-soft: #3a1a22; --on-fill: #ffffff;
   --avatar-ink: #0b0b0b;
   --league-nfl: #7fb2ff; --league-cfb: #ffb84d;
   /* the side nobody picked on a game that has a pick, and the tracks under bars */
-  --dim: #12161a; --dim-ink: #87919b; --track: #2a3239; --seg-track: #161a1e; --seg-on: #2a3239;
+  --dim: #131212; --dim-ink: #8f8987; --track: #302d2c; --seg-track: #181717; --seg-on: #302d2c;
   /* players: categorical slots 1-5, fixed order (never by rank) */
   --p-brad: #4b93ec; --p-andrew: #eb6834; --p-kevin: #1fb981; --p-eric: #eda100; --p-claude: #e87ba4;
-  --p-entry: #eef1f3; --p-majority: #87919b; --p-leader: #a59cff; --p-cutoff: #93d66a;
-  /* diverging (win % around .500): blue <-> red, graphite midpoint. Heatmaps run cold (blue) to hot (red). */
-  --div-neg: #ef5b60; --div-mid: #2a3239; --div-pos: #3d8bf2;
-  --heat-hot: var(--div-neg); --heat-cold: var(--div-pos); --heat-on-mid: #ffffff; --heat-on-high: #0e1114;
+  --p-entry: #f2efee; --p-majority: #8f8987; --p-leader: #a59cff; --p-cutoff: #93d66a;
+  /* diverging (win % around .500): blue <-> red, charcoal midpoint. Heatmaps run cold (blue) to hot (red). */
+  --div-neg: #ef5b60; --div-mid: #302d2c; --div-pos: #3d8bf2;
+  --heat-hot: var(--div-neg); --heat-cold: var(--div-pos); --heat-on-mid: #ffffff; --heat-on-high: #0e0d0d;
   --team-mix: 62%; --team-lift: #fff;
 
   /* type: one family. Titles are sentence case at 700; nothing is set in capitals. */
@@ -52,21 +55,22 @@
   color-scheme: dark;
 }
 :root[data-theme="light"] {
-  --page: #f3f5f6; --surface: #ffffff; --sunk: #e9edef; --hover: #f0f3f4;
-  --ink: #0e1114; --muted: #4b5560; --faint: #5f6973; --rule: #e1e6e9; --axis: #b9c2c9;
-  --ring: rgba(14, 17, 20, .08); --control-line: #77828c;
-  --shadow-card: 0 1px 2px rgba(14, 17, 20, .05), 0 2px 4px rgba(14, 17, 20, .04), 0 8px 16px rgba(14, 17, 20, .04);
-  --shadow-pop: 0 2px 4px rgba(14, 17, 20, .06), 0 8px 16px rgba(14, 17, 20, .08), 0 16px 32px rgba(14, 17, 20, .10);
-  --shadow-tip: 0 1px 2px rgba(14, 17, 20, .05), 0 4px 8px rgba(14, 17, 20, .06), 0 8px 24px rgba(14, 17, 20, .08);
-  --scrim: rgba(14, 17, 20, .45); --shade: rgba(14, 17, 20, .14);
-  --accent: #0f7a57; --accent-ink: #ffffff; --accent-soft: #dff5ec; --accent-line: #0f7a57; --accent-text: #0a5a40; --link: #0b6548;
-  --signal: #8a5a00; --signal-soft: #fdf0d5;
-  --win: #2c6b0f; --win-fill: #4f9a2a; --win-soft: #e6f4dc;
-  --loss: #b3262b; --loss-fill: #d63a3f; --loss-soft: #fbe6e7;
-  --league-nfl: #1560d4; --league-cfb: #8a5a00;
-  --dim: #eef1f2; --dim-ink: #5f6973; --track: #dde3e6; --seg-track: #dde3e6; --seg-on: #ffffff;
-  --p-entry: #0e1114; --p-majority: #858e9a; --p-leader: #6250d6; --p-cutoff: #2c6b0f;
-  --div-neg: #d03b3b; --div-mid: #eef0f3; --div-pos: #2a78d6; --heat-on-mid: #0e1114; --heat-on-high: #ffffff;
+  --page: #ebe9e7; --surface: #f7f6f5; --sunk: #e0dddb; --hover: #e9e6e4;
+  --ink: #0e0d0d; --muted: #5c5654; --faint: #6b6563; --rule: #dcd8d5; --axis: #b8b2af;
+  --ring: rgba(14, 13, 13, .08); --control-line: #7d7674;
+  --shadow-card: 0 1px 2px rgba(14, 13, 13, .05), 0 2px 4px rgba(14, 13, 13, .04), 0 8px 16px rgba(14, 13, 13, .04);
+  --shadow-pop: 0 2px 4px rgba(14, 13, 13, .06), 0 8px 16px rgba(14, 13, 13, .08), 0 16px 32px rgba(14, 13, 13, .10);
+  --shadow-tip: 0 1px 2px rgba(14, 13, 13, .05), 0 4px 8px rgba(14, 13, 13, .06), 0 8px 24px rgba(14, 13, 13, .08);
+  --scrim: rgba(14, 13, 13, .45); --shade: rgba(14, 13, 13, .14);
+  --accent: #c2211c; --accent-ink: #ffffff; --accent-soft: #dedad7; --accent-line: #0e0d0d; --accent-text: #0e0d0d; --link: #0e0d0d;
+  --bar: #6b6563;
+  --signal: #7a5000; --signal-soft: #f6e8cc;
+  --win: #2c6b0f; --win-fill: #4f9a2a; --win-soft: #e3f1d9;
+  --loss: #b0243a; --loss-fill: #c93a52; --loss-soft: #fae3e6;
+  --league-nfl: #1560d4; --league-cfb: #7a5000;
+  --dim: #e4e1df; --dim-ink: #6b6563; --track: #d6d2cf; --seg-track: #d6d2cf; --seg-on: #f7f6f5;
+  --p-entry: #0e0d0d; --p-majority: #8a8482; --p-leader: #6250d6; --p-cutoff: #2c6b0f;
+  --div-neg: #d03b3b; --div-mid: #e9e6e4; --div-pos: #2a78d6; --heat-on-mid: #0e0d0d; --heat-on-high: #ffffff;
   --team-mix: 100%;
   color-scheme: light;
 }

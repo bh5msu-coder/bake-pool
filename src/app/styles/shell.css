@@ -46,7 +46,7 @@ button.avatar::after { content: ""; position: absolute; inset: -2px; }
 span.avatar { display: inline-grid; place-items: center; }
 .avatar.sm { width: var(--h-sm); height: var(--h-sm); }
 
-/* ---------- tab bar (phones): the current tab turns mint ---------- */
+/* ---------- tab bar (phones): the current tab turns red ---------- */
 nav.tabs {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: var(--band); border-top: 1px solid var(--band-line);
   padding: var(--sp-1) max(var(--sp-2), env(safe-area-inset-right, 0px)) calc(var(--sp-1) + env(safe-area-inset-bottom, 0px)) max(var(--sp-2), env(safe-area-inset-left, 0px));
@@ -75,7 +75,8 @@ nav.tabs button:active .ic { transform: scale(.94); }
     background: var(--band); color: var(--band-ink); border-right: 1px solid var(--band-line); overflow-y: auto; scrollbar-width: none;
   }
   .side-nav :focus-visible { outline-color: var(--band-accent); }
-  .side-nav .brand { font: 700 var(--t-h3)/1.2 var(--display); color: var(--band-ink); text-align: center; }
+  .side-nav .brand { font: 700 var(--t-h3)/1.2 var(--display); color: var(--band-ink); display: flex; align-items: center; justify-content: center; gap: var(--sp-3); }
+  .side-nav .brand b { width: var(--h-sm); height: var(--h-sm); border-radius: var(--r-md); background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-size: var(--t-body); }
   .side-nav .brand span { display: none; }
   .side-nav nav { display: grid; gap: var(--sp-1); width: 100%; justify-items: center; }
   .side-nav .item {
@@ -117,7 +118,7 @@ nav.tabs button:active .ic { transform: scale(.94); }
   .bar h1 { font-size: var(--t-d1); }
   /* Desktops: the rail widens and each item becomes an icon beside its label. */
   .side-nav { align-items: stretch; padding-inline: var(--sp-4); }
-  .side-nav .brand { text-align: left; padding-inline: var(--sp-3); }
+  .side-nav .brand { justify-content: flex-start; padding-inline: var(--sp-3); }
   .side-nav .brand span { display: inline; }
   .side-nav nav { justify-items: stretch; }
   .side-nav .item { width: 100%; min-height: var(--h-md); flex-direction: row; justify-content: flex-start; gap: var(--sp-3); padding-inline: var(--sp-3); border-radius: var(--r-md); font-size: var(--t-sec); }

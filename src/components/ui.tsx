@@ -182,7 +182,7 @@ export function SideNav() {
   const hop = useHop<HTMLElement>();
   return (
     <aside className="side-nav">
-      <div className="brand">B<span>ake Pool</span></div>
+      <div className="brand"><b aria-hidden="true">B</b><span>Bake Pool</span></div>
       <nav ref={hop} aria-label="Sections">
         {TABS.map(([t, short, lab, Icon]) => (
           <button key={t} className="item" title={lab} aria-current={tab === t ? "page" : undefined} onClick={() => go(setTab, t)}>

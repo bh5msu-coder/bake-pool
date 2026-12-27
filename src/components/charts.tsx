@@ -294,7 +294,7 @@ export function WinBars({ items, mark, diverge }: {
             <span className="track">
               <span className="mid" aria-hidden />
               {mark && <span className="mark" style={{ left: `${pos(mark.at)}%` }} aria-hidden />}
-              <span className="fill" style={{ ...fill, ["--c" as string]: it.color ?? "var(--accent)" } as CSSProperties} />
+              <span className="fill" style={{ ...fill, ["--c" as string]: it.color ?? "var(--bar)" } as CSSProperties} />
             </span>
             <span className="v">{fmtPct(it.rec)}<span className="sub">{fmtRec(it.rec)}</span></span>
           </div>
