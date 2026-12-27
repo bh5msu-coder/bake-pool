@@ -7,8 +7,8 @@ import { cvar } from "@/lib/players";
 import { fmtPct, fmtRec, pct, type Rec } from "@/lib/scoring";
 import {
   agreement, allGames, awards, bandSplits, BREAKEVEN, consensus, coverLeaders, grid, market, mostPicked, PEOPLE, profit, rec,
-  seasonGrid, seasonsOf, SMALL, soloRecords, SPLITS, streaks, SUBMITTED, teamRecords, tendencies, trajectory, weekRecords,
-  type HistoryFile, type SG, type TeamRec,
+  seasonGrid, seasonsOf, SMALL, soloRecords, SPLITS, streaks, SUBMITTED, teamRecords, tendencies, trajectory, fmtOver, over500, over500Grid, weekRecords,
+  type HistoryFile, type SG, type TeamRec, type Unit,
 } from "@/lib/stats";
 import { ChartCard, Heatmap, HeatTable, LineChart, WinBars } from "./charts";
 import { ExploreView } from "./Explore";
@@ -111,7 +111,19 @@ export function StatsTab() {
 
 type P = { games: SG[]; who: { id: string; name: string }[]; scope: string };
 
+/** Games or percent: the two ways to read "over .500". One choice drives the table and the long race. */
+function UnitToggle({ unit, setUnit }: { unit: Unit; setUnit(u: Unit): void }) {
+  const hop = useHop<HTMLDivElement>();
+  return (
+    <div ref={hop} className="toggle" role="group" aria-label="Over .500 measured in">
+      <button aria-pressed={unit === "pct"} onClick={() => setUnit("pct")}>Percent</button>
+      <button aria-pressed={unit === "games"} onClick={() => setUnit("games")}>Games</button>
+    </div>
+  );
+}
+
 function Overview({ games, who, scope }: P) {
+  const [unit, setUnit] = useState<Unit>("pct");
   const rows = who.map((p) => {
     const r = rec(games, p.id);
     const yrs = seasonsOf(games.filter((g) => g.picks[p.id]));
@@ -120,7 +132,10 @@ function Overview({ games, who, scope }: P) {
   const people = rows.filter((x) => x.id !== SUBMITTED.id && n(x.r) >= 100);
   const leader = people[0] ?? rows[0];
   const heat = seasonGrid(games, who);
-  const traj = trajectory(games, who);
+  const traj = trajectory(games, who, unit);
+  const o5 = over500Grid(games, who);
+  const fo = (v: number) => fmtOver(v, unit);
+  const unitSub = unit === "pct" ? "Win % minus 50" : "Wins minus losses";
   const mk = market(games);
   const homeCover = mk[0], favCover = mk[2];
   const best = [...people].sort((a, b) => profit(b.r) - profit(a.r))[0];
@@ -156,11 +171,34 @@ function Overview({ games, who, scope }: P) {
       <p className="hint">$100 a game at −110: a win pays $90.91, a loss costs $100. That&apos;s why 50% loses money.</p>
     </div>
 
-    <ChartCard className="s7" title="The long race" sub="Games over .500, week by week (wins minus losses)"
+    <ChartCard className="s7" title="The long race" sub={`${unit === "pct" ? "Win % over .500" : "Games over .500"}, week by week (${unitSub.toLowerCase()})`}
+      extra={<UnitToggle unit={unit} setUnit={setUnit} />}
       table={<table className="grid"><thead><tr><th>Picker</th>{traj.labels.slice(1).map((l, i) => <th key={i}>{l}</th>)}</tr></thead>
-        <tbody>{traj.series.map((s) => <tr key={s.id}><td>{s.name}</td>{s.values.slice(1).map((v, i) => <td key={i}>{v > 0 ? `+${v}` : v}</td>)}</tr>)}</tbody></table>}>
-      <LineChart labels={traj.labels} series={traj.series} highlight={traj.series.map((s) => s.id)} />
+        <tbody>{traj.series.map((s) => <tr key={s.id}><td>{s.name}</td>{s.values.slice(1).map((v, i) => <td key={i}>{fo(v)}</td>)}</tr>)}</tbody></table>}>
+      <LineChart labels={traj.labels} series={traj.series} highlight={traj.series.map((s) => s.id)} format={fo} />
     </ChartCard>
+
+    <div className="chart-card s12">
+      <div className="chart-head">
+        <div><h3>Over .500</h3><p>{unitSub} · {scope}</p></div>
+        <UnitToggle unit={unit} setUnit={setUnit} />
+      </div>
+      <div className="tablewrap" tabIndex={0} role="region" aria-label="Over .500 table">
+        <table className="grid o5">
+          <thead><tr><th>Picker</th>{o5.cols.map((c) => <th key={c}>{c}</th>)}</tr></thead>
+          <tbody>{o5.rows.map((r) => (
+            <tr key={r.id}><td><span className="nm"><i className="dot" style={cvar(r.id)} />{r.name}</span></td>
+              {r.cells.map((c, i) => {
+                const v = over500(c, unit);
+                return <td key={i} className={v === null || v === 0 ? "" : v > 0 ? "pos" : "neg"}>
+                  <b>{fmtOver(v, unit)}</b>{v !== null && <small>{unit === "pct" ? fmtRec(c) : fmtPct(c)}</small>}
+                </td>;
+              })}
+            </tr>
+          ))}</tbody>
+        </table>
+      </div>
+    </div>
 
     <ChartCard className="s12" title="Season by season" sub="Win % each season · tap a cell for the record"
       table={<HeatTable cols={heat.cols} rows={heat.rows} />}>

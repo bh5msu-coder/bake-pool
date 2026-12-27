@@ -19,8 +19,8 @@ function useWidth<T extends HTMLElement>() {
   return [ref, w] as const;
 }
 
-export function ChartCard({ title, sub, legend, table, children, className = "" }: {
-  title: string; sub?: string; legend?: ReactNode; table: ReactNode; children: ReactNode; className?: string;
+export function ChartCard({ title, sub, legend, table, extra, children, className = "" }: {
+  title: string; sub?: string; legend?: ReactNode; extra?: ReactNode; table: ReactNode; children: ReactNode; className?: string;
 }) {
   const [view, setView] = useState<"chart" | "table">("chart");
   const hop = useHop<HTMLDivElement>();
@@ -28,6 +28,7 @@ export function ChartCard({ title, sub, legend, table, children, className = "" 
     <figure className={`chart-card ${className}`}>
       <div className="chart-head">
         <div><h3>{title}</h3>{sub && <p>{sub}</p>}</div>
+        {extra}
         <div ref={hop} className="toggle" role="group" aria-label={`${title} view`}>
           <button aria-pressed={view === "chart"} onClick={() => setView("chart")}>Chart</button>
           <button aria-pressed={view === "table"} onClick={() => setView("table")}>Table</button>
