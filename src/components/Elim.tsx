@@ -37,7 +37,7 @@ export function ElimTab() {
     <Header title="Eliminator" sub={`${labelOf(week)} · ${sum.alive ? `${sum.livesLeft} ${sum.livesLeft === 1 ? "life" : "lives"} left` : "Eliminated"}`} right={nav} />
     <main className="wrap">
       <div className="elim-layout">
-      <div>
+      <div className="elim-col">
       <section>
         <div className="ticket">
           <div className="face">
@@ -80,9 +80,9 @@ export function ElimTab() {
       </section>
       <SeasonSoFar />
       </div>
-      <div>
+      <div className="elim-col">
       {(open || isAdmin) && week.id && (
-        <section>
+        <section className="elim-vote">
           <p className="eyebrow">{open ? "Your vote: biggest underdogs first" : "Fix the group pick"}</p>
           <div className="games">
             {cands.map((c) => {
@@ -132,7 +132,7 @@ function SeasonSoFar() {
   const { season } = useApp();
   const sum = elimSummary(season);
   return (
-      <section>
+      <section className="elim-history">
         <p className="eyebrow">Season so far</p>
         <div className="list">
           {sum.rows.filter((r) => r.team).map((r) => (

@@ -45,10 +45,12 @@ export function useHop<T extends HTMLElement>() {
   useEffect(() => {
     if (!el) return;
     const place = () => {
-      const on = el.querySelector<HTMLElement>('[aria-selected="true"], [aria-pressed="true"]');
+      const on = el.querySelector<HTMLElement>('[aria-selected="true"], [aria-pressed="true"], [aria-current="page"]');
       if (!on) { delete el.dataset.hop; return; }
       el.style.setProperty("--hop-x", `${on.offsetLeft}px`);
       el.style.setProperty("--hop-w", `${on.offsetWidth}px`);
+      el.style.setProperty("--hop-y", `${on.offsetTop}px`);
+      el.style.setProperty("--hop-h", `${on.offsetHeight}px`);
       // The first placement lands without moving; later ones slide.
       if (!el.dataset.hop) { el.dataset.hop = "set"; requestAnimationFrame(() => { if (el.dataset.hop) el.dataset.hop = "live"; }); }
     };
@@ -56,7 +58,7 @@ export function useHop<T extends HTMLElement>() {
     const size = new ResizeObserver(place);
     size.observe(el);
     const pick = new MutationObserver(place);
-    pick.observe(el, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-selected", "aria-pressed"] });
+    pick.observe(el, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-selected", "aria-pressed", "aria-current"] });
     return () => { size.disconnect(); pick.disconnect(); };
   }, [el]);
   return ref;
@@ -123,6 +125,17 @@ export function ConfirmSheet({ title, body, yes, danger, onYes, onClose }: {
 }
 
 /** Grey shimmering blocks shaped like the screen that's loading. */
+/** One screen. For a moment after a section opens it carries `data-enter`, which lets the figures and panels settle in
+ *  (desktop only, see screens.css). Sub-views opened later inside the screen appear at once. */
+export function ScreenFrame({ children }: { children: ReactNode }) {
+  const [fresh, setFresh] = useState(true);
+  useEffect(() => {
+    const t = window.setTimeout(() => setFresh(false), 400);
+    return () => window.clearTimeout(t);
+  }, []);
+  return <div className="screen" data-enter={fresh ? "" : undefined}>{children}</div>;
+}
+
 export function Skeleton({ rows = 5, hero = false }: { rows?: number; hero?: boolean }) {
   return (
     <div className="skel" aria-busy="true" aria-label="Loading">
@@ -166,10 +179,11 @@ export function TabBar() {
 export function SideNav() {
   const { season, me, tab, setTab, setMenu } = useApp();
   const p = season.players.find((x) => x.id === me);
+  const hop = useHop<HTMLElement>();
   return (
     <aside className="side-nav">
       <div className="brand">B<span>ake Pool</span></div>
-      <nav aria-label="Sections">
+      <nav ref={hop} aria-label="Sections">
         {TABS.map(([t, short, lab, Icon]) => (
           <button key={t} className="item" title={lab} aria-current={tab === t ? "page" : undefined} onClick={() => go(setTab, t)}>
             <Icon /><span>{short}</span>

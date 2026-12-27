@@ -16,7 +16,7 @@ section + section { border-top: 1px solid var(--rule); }
   width: 100%; min-height: var(--h-lg); border: 0; border-radius: var(--r-md); background: var(--accent); color: var(--accent-ink);
   font: 600 var(--t-body)/1.2 var(--body); padding: 0 var(--sp-4);
 }
-.cta:hover:not(:disabled) { filter: brightness(1.06); }
+@media (hover: hover) { .cta:hover:not(:disabled) { filter: brightness(1.06); } }
 .cta:disabled { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1px var(--axis); }
 .cta.ghost { background: transparent; color: var(--link); border: 1px solid currentColor; }
 .cta.danger { background: var(--loss-fill); color: var(--on-fill); }
@@ -24,7 +24,7 @@ section + section { border-top: 1px solid var(--rule); }
   min-height: var(--h-md); padding: 0 var(--sp-4); border-radius: var(--r-md); border: 1px solid transparent;
   background: var(--sunk); font: 500 var(--t-sec)/1.2 var(--body); display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
 }
-.btn:hover:not(:disabled) { background: var(--hover); }
+@media (hover: hover) { .btn:hover:not(:disabled) { background: var(--hover); } }
 .btn:disabled { color: var(--faint); }
 .btn.on { background: var(--accent); border-color: var(--link); color: var(--accent-ink); }
 .btn.sm { min-height: var(--h-sm); padding: 0 var(--sp-2); }
@@ -35,10 +35,10 @@ select.btn { display: inline-block; }
   width: var(--h-md); height: var(--h-md); flex: none; border: 0; background: var(--surface);
   border-radius: var(--r-md); display: grid; place-items: center; color: var(--ink); padding: 0;
 }
-.iconbtn:hover:not(:disabled) { background: var(--hover); }
+@media (hover: hover) { .iconbtn:hover:not(:disabled) { background: var(--hover); } }
 .iconbtn:disabled { opacity: .35; }
 .link { background: none; border: 0; color: var(--link); font: 500 var(--t-sec)/1.2 var(--body); min-height: var(--h-md); padding: 0 var(--sp-1); display: inline-flex; align-items: center; gap: var(--sp-1); }
-.cta, .btn, .pill, .iconbtn, .who-btn, .cand, .subtabs button { transition: transform var(--dur-1) var(--ease), background var(--dur-2) var(--ease); }
+.cta, .btn, .pill, .iconbtn, .who-btn, .cand, .subtabs button { transition: transform var(--dur-1) var(--ease), background var(--dur-2) var(--ease), color var(--dur-2) var(--ease), border-color var(--dur-2) var(--ease), filter var(--dur-2) var(--ease); }
 .cta:active:not(:disabled), .btn:active:not(:disabled), .pill:active, .iconbtn:active:not(:disabled), .who-btn:active:not(:disabled), .cand:active:not(:disabled) { transform: scale(.97); }
 
 /* Filter pills: 32px to the eye, 44px to the thumb. */
@@ -48,7 +48,7 @@ select.btn { display: inline-block; }
   font: 500 var(--t-sec)/1 var(--body); white-space: nowrap; display: inline-flex; align-items: center; gap: var(--sp-2); position: relative;
 }
 .pill::after { content: ""; position: absolute; inset: -4px 0; }
-.pill:hover:not([aria-pressed="true"]) { background: var(--hover); }
+@media (hover: hover) { .pill:hover:not([aria-pressed="true"]) { background: var(--hover); } }
 .pill[aria-pressed="true"] { background: var(--seg-on); border-color: var(--seg-on); color: var(--ink); font-weight: 600; }
 .pill small { font-size: var(--t-sec); font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
 .pill[aria-pressed="true"] small { color: inherit; opacity: .7; }
@@ -72,6 +72,8 @@ select.btn { display: inline-block; }
 .subtabs.scroll::-webkit-scrollbar { display: none; }
 .subtabs.scroll button { flex: 1 0 auto; }
 .subtabs.flush { margin-top: 0; }
+/* Phones: four sub-views fit across without the last one being cut off. */
+@media (max-width: 479px) { .subtabs.scroll button { padding: 0 var(--sp-1); font-size: .875rem; } }
 
 /* ---------- status tags, chips, dots ---------- */
 .tag {
@@ -121,7 +123,7 @@ select.btn { display: inline-block; }
   display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--sp-3); align-items: center; width: 100%; text-align: left;
   background: transparent; border: 0; padding: var(--sp-3) var(--sp-1); min-height: var(--h-lg);
 }
-.slice:hover:not(:disabled):not(.upcoming) { background: var(--hover); }
+@media (hover: hover) { .slice:hover:not(:disabled):not(.upcoming) { background: var(--hover); } }
 .slice[aria-current="true"] { background: var(--sunk); border-radius: var(--r-sm); }
 .slice .k { font-weight: 500; }
 .slice .k small { display: block; font-size: var(--t-sec); font-weight: 400; color: var(--muted); }
@@ -181,7 +183,8 @@ select.btn { display: inline-block; }
 .bigstat.xl { font-size: var(--t-d2); line-height: 1.1; }
 .bigstat + div { color: var(--muted); font-size: var(--t-sec); }
 .meter { height: 8px; border-radius: var(--r-pill); background: var(--track); overflow: hidden; }
-.meter > i { display: block; height: 100%; border-radius: var(--r-pill); background: var(--accent); }
+/* The fill is full width and slides in from the left (--v is 0 to 1), so it moves without changing the layout. */
+.meter > i { display: block; height: 100%; border-radius: var(--r-pill); background: var(--accent); transform: translateX(calc((var(--v, 0) - 1) * 100%)); transition: transform var(--dur-2) var(--ease); }
 
 /* ---------- sheets and toast ---------- */
 .scrim { position: fixed; inset: 0; z-index: 50; background: var(--scrim); animation: fade var(--dur-2) var(--ease); }
@@ -197,7 +200,7 @@ select.btn { display: inline-block; }
 .sh { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); padding-block: var(--sp-2); }
 .sh h3 { font: 700 var(--t-h2)/1.1 var(--display); margin: 0; }
 @media (min-width: 768px) {
-  .sheet { left: 50%; right: auto; width: 560px; transform: translateX(-50%); bottom: var(--sp-6); border: 0; border-radius: var(--r-lg); max-height: 84dvh; animation: fade var(--dur-2) var(--ease); }
+  .sheet { left: 50%; right: auto; width: 560px; transform: translateX(-50%); bottom: var(--sp-6); border: 0; border-radius: var(--r-lg); max-height: 84dvh; animation: pop-in var(--dur-2) var(--ease); }
   .sheet .grab { display: none; }
 }
 .toast {
@@ -263,6 +266,15 @@ select.btn { display: inline-block; }
 .chart-head .toggle button { border: 0; background: transparent; padding: 0 var(--sp-3); font: 500 var(--t-sec)/1 var(--body); color: var(--muted); min-height: var(--h-sm); }
 .chart-head .toggle button:focus-visible { outline-offset: -2px; }
 .chart-head .toggle button[aria-pressed="true"] { background: var(--sunk); color: var(--ink); }
+/* Selection hop on the Chart / Table switch, the same marker as the sub-view tabs. */
+.chart-head .toggle { position: relative; }
+.chart-head .toggle[data-hop]::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: var(--hop-w); transform: translateX(var(--hop-x)); background: var(--sunk); pointer-events: none;
+}
+.chart-head .toggle[data-hop="live"]::before { transition: transform var(--dur-2) var(--ease); }
+.chart-head .toggle[data-hop] button { position: relative; z-index: 1; transition: color var(--dur-2) var(--ease); }
+.chart-head .toggle[data-hop] button[aria-pressed="true"] { background: transparent; }
+@media (pointer: coarse) { .chart-head .toggle button, .heat button.hc, .heat button.hc.rec2 { min-height: var(--h-md); } }
 .legend { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); font-size: var(--t-sec); color: var(--muted); margin-bottom: var(--sp-2); }
 .legend span { display: inline-flex; align-items: center; gap: var(--sp-2); }
 .legend .key { width: 16px; height: 4px; border-radius: var(--r-pill); background: var(--c); }
@@ -275,6 +287,9 @@ select.btn { display: inline-block; }
 .viz .lbl { fill: var(--ink); font: 600 12px var(--body); font-variant-numeric: tabular-nums; }
 .viz .sw { rx: 2px; }
 .viz .series { transition: opacity var(--dur-2) var(--ease); }
+/* A line chart draws itself once when it appears; the end dots and names follow. */
+.viz .line { animation: draw var(--dur-3) var(--ease) backwards; }
+.viz .pt, .viz .end { animation: fade var(--dur-2) var(--ease) var(--dur-2) backwards; }
 .tip {
   position: absolute; z-index: 5; pointer-events: none; background: var(--sunk); border: 1px solid var(--ring); box-shadow: var(--shadow-tip);
   border-radius: var(--r-md); padding: var(--sp-2) var(--sp-3); font: 400 var(--t-sec)/1.5 var(--body);

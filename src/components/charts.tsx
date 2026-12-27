@@ -5,6 +5,7 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { colorOf, cvar } from "@/lib/players";
 import { fmtPct, fmtRec, type Rec } from "@/lib/scoring";
+import { useHop } from "./ui";
 
 function useWidth<T extends HTMLElement>() {
   const ref = useRef<T>(null);
@@ -22,11 +23,12 @@ export function ChartCard({ title, sub, legend, table, children, className = "" 
   title: string; sub?: string; legend?: ReactNode; table: ReactNode; children: ReactNode; className?: string;
 }) {
   const [view, setView] = useState<"chart" | "table">("chart");
+  const hop = useHop<HTMLDivElement>();
   return (
     <figure className={`chart-card ${className}`}>
       <div className="chart-head">
         <div><h3>{title}</h3>{sub && <p>{sub}</p>}</div>
-        <div className="toggle" role="group" aria-label={`${title} view`}>
+        <div ref={hop} className="toggle" role="group" aria-label={`${title} view`}>
           <button aria-pressed={view === "chart"} onClick={() => setView("chart")}>Chart</button>
           <button aria-pressed={view === "table"} onClick={() => setView("table")}>Table</button>
         </div>
@@ -110,13 +112,13 @@ export function LineChart({ labels, series, highlight = [], format = (v) => `${v
             const hi = highlight.length === 0 || highlight.includes(s.id);
             return (
               <g key={s.id} className="series" style={{ opacity: hi ? 1 : 0.55 }}>
-                <path d={path(s.values)} fill="none" stroke={colorOf(s.id)} strokeWidth={s.id === "entry" ? 2.5 : 2} strokeLinejoin="round" strokeLinecap="round" />
-                <circle cx={x(hover ?? last)} cy={y(s.values[hover ?? last])} r={4} fill={colorOf(s.id)} stroke="var(--surface)" strokeWidth={2} />
+                <path className="line" pathLength={1} d={path(s.values)} fill="none" stroke={colorOf(s.id)} strokeWidth={s.id === "entry" ? 2.5 : 2} strokeLinejoin="round" strokeLinecap="round" />
+                <circle className="pt" cx={x(hover ?? last)} cy={y(s.values[hover ?? last])} r={4} fill={colorOf(s.id)} stroke="var(--surface)" strokeWidth={2} />
               </g>
             );
           })}
           {ends.map(({ s, y: ly }) => (
-            <g key={s.id}>
+            <g key={s.id} className="end">
               {/* Name in ink beside a swatch of the line's colour: amber and green lines are too light to be text. */}
               <rect className="sw" x={W - m.r + 10} y={ly - 2} width={10} height={4} fill={colorOf(s.id)} />
               <text className="lbl" x={W - m.r + 24} y={ly + 4}>{s.name} {format(s.values[last])}</text>

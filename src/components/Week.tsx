@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { fmtDay, fmtDeadline, fmtShort, fmtTime, phaseOf, softDeadline, timeLeft } from "@/lib/deadline";
 import { chipClass, colorOf, cvar } from "@/lib/players";
 import {
@@ -178,11 +178,11 @@ export function WeekTab() {
           {act === "picks" && open && <div className="mob-only"><Status week={week} as={as} setAs={setAs} compact /></div>}
           {act === "recap" && (<>
             <div className="mob-only gap-s"><RecapCard week={week} /></div>
-            <Board week={week} games={proj} onMore={setDetail} />
+            <Board week={week} games={proj} live={live} onMore={setDetail} />
           </>)}
           {act === "live" && (<>
             <LiveAct week={week} live={live} visible={visible} onMore={setDetail} />
-            {visible && <Board week={week} games={proj} onMore={setDetail} />}
+            {visible && <Board week={week} games={proj} live={live} onMore={setDetail} />}
           </>)}
           {act === "picks" && <section>
             {(open || isAdmin) && (
@@ -265,7 +265,7 @@ function SeasonRace() {
         {rows.map(({ p, r }) => (
           <li key={p.id} className={p.id === me ? "me" : undefined}>
             <span className="nm">{p.name}</span>
-            <span className="track" aria-hidden><i style={{ ...cvar(p.id), width: `${(r.w / top) * 100}%` }} /></span>
+            <span className="track" aria-hidden><i style={{ ...cvar(p.id), "--v": r.w / top } as CSSProperties} /></span>
             <b>{fmtRec(r)}</b>
           </li>
         ))}
@@ -386,7 +386,7 @@ function Status({ week, as, setAs, compact }: { week: Week; as: string; setAs(id
           <b className="num">{mine} / {week.games.length}</b>
         </div>
         <div className="meter" role="progressbar" aria-valuemin={0} aria-valuemax={week.games.length} aria-valuenow={mine}>
-          <i style={{ width: `${(mine / Math.max(1, week.games.length)) * 100}%` }} />
+          <i style={{ "--v": mine / Math.max(1, week.games.length) } as CSSProperties} />
         </div>
       </div>}
       <div className="progress">

@@ -14,7 +14,7 @@ import { Menu } from "./Menu";
 import { PoolTab } from "./Pool";
 import { StatsTab } from "./Stats";
 import { AppProvider, useApp } from "./store";
-import { SideNav, Skeleton, TabBar } from "./ui";
+import { ScreenFrame, SideNav, Skeleton, TabBar } from "./ui";
 import { useRealtime } from "./useRealtime";
 import { WeekTab } from "./Week";
 
@@ -64,13 +64,13 @@ function Screens() {
   return (<>
     <SideNav />
     <div className="shell">
-      <div className="screen" key={tab}>
+      <ScreenFrame key={tab}>
         {tab === "week" && <WeekTab />}
         {tab === "pool" && <PoolTab />}
         {tab === "elim" && <ElimTab />}
         {tab === "league" && <LeagueTab />}
         {tab === "stats" && <StatsTab />}
-      </div>
+      </ScreenFrame>
     </div>
     <TabBar />
     {menu && <Menu />}

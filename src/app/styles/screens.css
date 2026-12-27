@@ -28,7 +28,7 @@
 .race li .nm { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .race li.me .nm { color: var(--ink); font-weight: 600; }
 .race .track { height: 6px; border-radius: var(--r-pill); background: var(--track); overflow: hidden; }
-.race .track i { display: block; height: 100%; border-radius: var(--r-pill); background: var(--c, var(--muted)); }
+.race .track i { display: block; height: 100%; border-radius: var(--r-pill); background: var(--c, var(--muted)); transform: translateX(calc((var(--v, 0) - 1) * 100%)); transition: transform var(--dur-2) var(--ease); }
 .race li b { font: 600 var(--t-sec)/1 var(--display); font-variant-numeric: tabular-nums; }
 
 /* ---------- week: games ---------- */
@@ -48,7 +48,7 @@
 .mu-meta .more { display: none; }
 .mu-meta .clock { color: var(--win); display: inline-flex; align-items: center; }
 .mu-meta .fin { font-weight: 600; color: var(--ink); }
-.mu-meta:hover > span:first-child { text-decoration: underline; }
+@media (hover: hover) { .mu-meta:hover > span:first-child { text-decoration: underline; } }
 .mu-sides { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
 .mu-side {
   position: relative; display: flex; flex-direction: column; justify-content: center; min-height: var(--h-lg); padding: var(--sp-1) var(--sp-3);
@@ -56,7 +56,7 @@
   transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease), transform var(--dur-1) var(--ease);
 }
 .mu-side:disabled { cursor: default; opacity: 1; }
-.mu-side:hover:not(:disabled):not([aria-pressed="true"]) { background: var(--hover); }
+@media (hover: hover) { .mu-side:hover:not(:disabled):not([aria-pressed="true"]) { background: var(--hover); } }
 .mu-side:active:not(:disabled) { transform: scale(.97); }
 .mu-side:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; z-index: 1; }
 .mu-side .nm, .mu-side .nm.md, .mu-side .nm.sm { font: 600 .875rem/1.3 var(--body); min-width: 0; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -70,6 +70,8 @@
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
 }
+/* The tick lands with a quick pop; the pick itself is instant. */
+.mu-side[aria-pressed="true"]::after { animation: tick-in var(--dur-1) var(--ease); }
 .mu:not(.full):not([data-blank]) .mu-side:not([aria-pressed="true"]) { background: var(--dim); color: var(--dim-ink); border-color: var(--rule); }
 /* Once picks are showing, a game is a small card: a line of facts on top, then each side with who took it, the score, and whether it covered. */
 .mu.full { display: block; background: var(--surface); border-radius: var(--r-lg); padding: var(--sp-1); box-shadow: var(--shadow-card); }
@@ -83,7 +85,7 @@
 .mu.full .mu-meta .more { display: inline-flex; align-items: center; margin-left: auto; font-size: 0; color: var(--muted); }
 .mu.full .mu-meta .res { margin-left: auto; }
 .mu.full .mu-meta .res + .more { margin-left: 0; }
-.mu.full .mu-meta:hover .more { color: var(--ink); }
+@media (hover: hover) { .mu.full .mu-meta:hover .more { color: var(--ink); } }
 .mu.full .mu-sides { gap: var(--sp-1); }
 .mu.full .mu-side { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "nm sc" "ln sc" "who who"; align-content: center; justify-content: stretch; gap: 2px var(--sp-2); min-height: 96px; padding: var(--sp-2) var(--sp-3); }
 .mu.full .mu-side[aria-pressed="true"] { padding-right: var(--sp-3); }
@@ -178,7 +180,7 @@ div.recap-preview { height: 56dvh; padding: var(--sp-4); }
 .ft .us { width: 16px; height: 16px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 2px var(--surface); margin-left: -8px; }
 .grid.board th, .grid.board td { padding-inline: var(--sp-2); }
 .sortbtn { background: none; border: 0; padding: 0; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; display: inline-flex; align-items: center; gap: var(--sp-1); cursor: pointer; min-height: var(--h-sm); }
-.sortbtn:hover { color: var(--ink); }
+@media (hover: hover) { .sortbtn:hover { color: var(--ink); } }
 .grid.board .us-row td { background: var(--sunk); font-weight: 600; }
 .grid.board .sticky-1, .grid.board .sticky-2 { position: sticky; background: var(--surface); z-index: 1; }
 .grid.board .sticky-1 { left: 0; min-width: 44px; }
@@ -197,7 +199,7 @@ div.recap-preview { height: 56dvh; padding: var(--sp-4); }
 .lives i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: .3; }
 .lives i.on { opacity: 1; }
 .cand { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-2); align-items: center; width: 100%; text-align: left; border-radius: var(--r-md); padding: var(--sp-2) var(--sp-3); min-height: 56px; }
-.cand:hover:not(:disabled):not(.mine) { background: var(--hover); }
+@media (hover: hover) { .cand:hover:not(:disabled):not(.mine) { background: var(--hover); } }
 .cand.mine { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-text); }
 .cand.used { opacity: .45; }
 .cand .t { font: 600 var(--t-body)/1.3 var(--body); }
@@ -206,6 +208,14 @@ div.recap-preview { height: 56dvh; padding: var(--sp-4); }
 .cand .t, .cand .o { overflow-wrap: break-word; }
 .burned { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .burned span { font-size: var(--t-sec); padding: var(--sp-1) var(--sp-2); border-radius: var(--r-sm); background: var(--sunk); color: var(--muted); text-decoration: line-through; text-decoration-color: var(--faint); }
+
+/* Phones and tablets: your vote comes straight after the tally; the season's history moves below it. */
+@media (max-width: 1023px) {
+  .elim-layout { display: flex; flex-direction: column; }
+  .elim-col { display: contents; }
+  .elim-vote { order: 1; border-top: 1px solid var(--rule); }
+  .elim-history { order: 2; }
+}
 
 /* ---------- stats and every game ---------- */
 .tally {
@@ -216,7 +226,7 @@ div.recap-preview { height: 56dvh; padding: var(--sp-4); }
 .tally .q { color: var(--muted); font-weight: 400; }
 .tally-clear { margin-left: auto; min-height: var(--h-sm); }
 .xg { display: block; width: 100%; text-align: left; background: transparent; border: 0; padding: var(--sp-3) var(--sp-1); min-height: 56px; border-radius: var(--r-sm); }
-.xg:hover { background: var(--hover); }
+@media (hover: hover) { .xg:hover { background: var(--hover); } }
 .xg .l1 { display: flex; gap: var(--sp-2); align-items: baseline; font-size: var(--t-meta); color: var(--faint); }
 .xg .mu { font: 600 var(--t-body)/1.3 var(--body); margin-top: var(--sp-1); }
 .cells { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-top: var(--sp-2); }
@@ -227,6 +237,14 @@ div.recap-preview { height: 56dvh; padding: var(--sp-4); }
 .filters { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); align-items: center; margin-top: var(--sp-3); }
 .filters .grp { display: flex; align-items: center; gap: var(--sp-2); }
 .filters .grp > span { font: var(--label); color: var(--faint); }
+/* Phones: each filter is its label over one row of choices, so nothing wraps under the label. */
+@media (max-width: 767px) {
+  .filters { display: grid; gap: var(--sp-3); }
+  .filters .grp { display: grid; gap: var(--sp-1); min-width: 0; }
+  .filters .grp .pills { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-block: var(--sp-1); }
+  .filters .grp .pills::-webkit-scrollbar { display: none; }
+  .filters .pill { padding: 0 var(--sp-3); }
+}
 .awards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--sp-3); }
 .award { padding: var(--sp-4); min-width: 0; }
 .award h4::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c, var(--accent)); margin-right: var(--sp-2); }
@@ -252,7 +270,7 @@ div.recap-preview { height: 56dvh; padding: var(--sp-4); }
 .who-btn { animation: settle var(--dur-2) var(--ease) backwards; animation-delay: calc(var(--i, 0) * 40ms); }
 .who-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); margin-top: var(--sp-4); }
 .who-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-2); min-height: 112px; padding: var(--sp-4) var(--sp-2); border: 0; border-radius: var(--r-lg); background: var(--sunk); font: 500 var(--t-body)/1.2 var(--body); color: var(--ink); cursor: pointer; }
-.who-btn:hover:not(:disabled) { background: var(--hover); }
+@media (hover: hover) { .who-btn:hover:not(:disabled) { background: var(--hover); } }
 .who-btn .avatar { width: 48px; height: 48px; display: grid; place-items: center; font-size: var(--t-body); }
 
 /* ---------- layouts by width ---------- */
@@ -329,6 +347,11 @@ div.recap-preview { height: 56dvh; padding: var(--sp-4); }
 /* Until every game is picked the button only scrolls, so it is an outline; the solid mint is kept for Lock. */
 .slip-dock .cta.next { background: transparent; color: var(--band-ink); box-shadow: inset 0 0 0 1px var(--control-line); }
 @media (min-width: 768px) and (max-width: 1023px) { .slip-dock { left: var(--rail-w); bottom: 0; padding-bottom: calc(var(--sp-3) + env(safe-area-inset-bottom, 0px)); } }
+@media (max-width: 767px) {
+  /* Phones: less air between the title and the first game. */
+  .status.compact { padding-top: 0; }
+  .week-tools { margin-top: var(--sp-2); }
+}
 @media (max-width: 1023px) {
   .wrap.has-dock { padding-bottom: 104px; }
   /* The dock carries the count, the meter and the lock button on phones. */
@@ -341,7 +364,7 @@ div.recap-preview { height: 56dvh; padding: var(--sp-4); }
   display: flex; align-items: center; gap: var(--sp-3); width: 100%; min-height: var(--h-md); padding: var(--sp-2) var(--sp-4); border: 0; border-bottom: 1px solid var(--rule);
   background: transparent; text-align: left; font: var(--label); color: var(--faint);
 }
-.lv .meta:hover { background: var(--hover); }
+@media (hover: hover) { .lv .meta:hover { background: var(--hover); } }
 .lv .meta:focus-visible { outline-offset: -2px; }
 .lv .meta .res { margin-left: auto; }
 .lv .t {
@@ -368,7 +391,7 @@ div.recap-preview { height: 56dvh; padding: var(--sp-4); }
 .rows { overflow: hidden; }
 .frow { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px var(--sp-3); width: 100%; min-height: var(--h-md); padding: var(--sp-2) var(--sp-4); border: 0; background: transparent; text-align: left; font-size: var(--t-sec); }
 .frow + .frow { border-top: 1px solid var(--rule); }
-.frow:hover { background: var(--hover); }
+@media (hover: hover) { .frow:hover { background: var(--hover); } }
 .frow:focus-visible { outline-offset: -2px; }
 .frow .mu { grid-column: 1; min-width: 0; }
 .frow small { grid-column: 1; grid-row: 2; }
@@ -389,8 +412,11 @@ div.recap-preview { height: 56dvh; padding: var(--sp-4); }
 .bb tbody th button { display: grid; gap: 2px; width: 100%; min-height: var(--h-md); padding: var(--sp-1) var(--sp-2) var(--sp-1) 0; border: 0; background: transparent; text-align: left; font: 400 var(--t-sec)/1.3 var(--body); white-space: nowrap; }
 .bb tbody th button > span { display: flex; align-items: baseline; gap: var(--sp-1); min-width: 0; }
 .bb tbody th .tn { overflow: hidden; text-overflow: ellipsis; }
-.bb tbody th button:hover { color: var(--link); }
+@media (hover: hover) { .bb tbody th button:hover { color: var(--link); } }
 .bb tbody th b { font: 600 var(--t-sec)/1 var(--display); color: var(--muted); font-variant-numeric: tabular-nums; }
+/* Final score: its own column at the right of the game cell, digits lined up. */
+.bb tbody th .sc { margin-left: auto; padding-left: var(--sp-2); min-width: 32px; text-align: right; font: 700 var(--t-sec)/1 var(--display); font-style: normal; font-variant-numeric: tabular-nums; color: var(--ink); }
+.bb tbody th .sc.lost { color: var(--muted); font-weight: 500; }
 .bb tbody th .at { color: var(--faint); margin-right: var(--sp-1); }
 .bb .me { background: var(--sunk); }
 .bcell { display: inline-grid; gap: 2px; width: 28px; vertical-align: middle; }
@@ -403,8 +429,21 @@ div.recap-preview { height: 56dvh; padding: var(--sp-4); }
 @media (max-width: 767px) {
   .bb .long, .bb thead th .dot { display: none; }
   .bb .short { display: inline; }
-  .bb tfoot td { font-size: var(--t-sec); }
   .bb td, .bb thead th { padding-inline: 2px; }
   .bcell { width: 24px; }
-  .bb tbody th button { max-width: 148px; }
+  .bb tfoot td { font-size: var(--t-meta); }
+  .bb tbody th button { max-width: none; padding-right: var(--sp-1); font-size: .875rem; }
+  /* Phones have room for the name and the score, not the spread as well; the spread is on the Picks view and in the game's details. */
+  .bb tbody th span:has(> .sc) > b { display: none; }
+  .bb tbody th .sc { min-width: 24px; padding-left: 0; }
+}
+
+/* ---------- opening a section (desktops) ---------- */
+/* The headline figures, then the panels, settle in 30ms apart; the whole run is under 300ms and nothing waits to be clicked.
+   Only when a section opens (ScreenFrame sets data-enter for a moment), never when a sub-view or filter changes. */
+@media (min-width: 1024px) {
+  .screen[data-enter] :is(.kpis, .dash > *, .rail-col, .elim-col) { animation: settle var(--dur-2) var(--ease) backwards; animation-delay: calc(var(--i, 0) * 30ms); }
+  .screen[data-enter] :is(.dash > :nth-child(1), .rail-col, .elim-col:nth-child(2)) { --i: 1; }
+  .screen[data-enter] .dash > :nth-child(2) { --i: 2; }
+  .screen[data-enter] .dash > :nth-child(n + 3) { --i: 3; }
 }

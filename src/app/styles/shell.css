@@ -84,11 +84,21 @@ nav.tabs button:active .ic { transform: scale(.94); }
     transition: background var(--dur-2) var(--ease), color var(--dur-2) var(--ease);
   }
   .side-nav .item svg { width: 24px; height: 24px; }
-  .side-nav .item:hover { background: var(--band-2); color: var(--band-ink); }
+  @media (hover: hover) { .side-nav .item:hover { background: var(--band-2); color: var(--band-ink); } }
   .side-nav .item[aria-current="page"] { background: var(--band-2); color: var(--band-ink); font-weight: 600; }
   .side-nav .item[aria-current="page"] svg { color: var(--band-accent); }
+  /* Selection hop (useHop): one marker slides to the current section; the item drops its own fill. */
+  .side-nav nav { position: relative; }
+  .side-nav nav[data-hop]::before {
+    content: ""; position: absolute; left: 0; top: 0; width: var(--hop-w); height: var(--hop-h); transform: translate(var(--hop-x), var(--hop-y));
+    border-radius: var(--r-md); background: var(--band-2); pointer-events: none;
+  }
+  .side-nav nav[data-hop="live"]::before { transition: transform var(--dur-2) var(--ease); }
+  .side-nav nav[data-hop] .item { position: relative; z-index: 1; }
+  .side-nav nav[data-hop] .item[aria-current="page"] { background: transparent; }
+  .side-nav .item svg { transition: color var(--dur-2) var(--ease); }
   .side-nav .me { margin-top: auto; width: var(--h-lg); height: var(--h-lg); display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: transparent; }
-  .side-nav .me:hover { background: var(--band-2); }
+  @media (hover: hover) { .side-nav .me:hover { background: var(--band-2); } }
   .side-nav .me .avatar { width: 40px; height: 40px; }
   .side-nav .me .nm { display: none; }
 
