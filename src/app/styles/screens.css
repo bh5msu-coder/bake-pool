@@ -389,16 +389,24 @@ div.recap-preview { height: 56dvh; padding: var(--sp-4); }
 .cover .r b { font-weight: 600; color: var(--ink); white-space: nowrap; }
 .cover .r b.up { color: var(--win); } .cover .r b.down { color: var(--loss); }
 .rows { overflow: hidden; }
-.frow { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px var(--sp-3); width: 100%; min-height: var(--h-md); padding: var(--sp-2) var(--sp-4); border: 0; background: transparent; text-align: left; font-size: var(--t-sec); }
-.frow + .frow { border-top: 1px solid var(--rule); }
+.frow { display: flex; align-items: center; gap: var(--sp-3); width: 100%; min-height: var(--h-md); padding: var(--sp-3) var(--sp-4); border: 0; background: transparent; text-align: left; box-shadow: 0 1px 0 var(--rule); }
 @media (hover: hover) { .frow:hover { background: var(--hover); } }
 .frow:focus-visible { outline-offset: -2px; }
-.frow .mu { grid-column: 1; min-width: 0; }
-.frow small { grid-column: 1; grid-row: 2; }
-.frow .tag, .frow .when { grid-column: 2; grid-row: 1 / span 2; }
-.frow .mu b { font: 600 var(--t-body)/1 var(--display); font-variant-numeric: tabular-nums; }
-.frow small { font-size: var(--t-meta); color: var(--faint); }
-.frow .when { color: var(--muted); white-space: nowrap; }
+/* Names and scores stay together on wide rows, so the eye does not cross the card to read a score. */
+.fteams { flex: 1 1 auto; max-width: 22rem; min-width: 0; display: grid; gap: var(--sp-1); }
+.ft { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--sp-3); }
+.ft .nm { font: 600 var(--t-sec)/1.3 var(--body); min-width: 0; overflow-wrap: break-word; }
+.ft .at { color: var(--faint); font-weight: 400; margin-right: var(--sp-1); }
+.ft em { font: 400 var(--t-meta)/1.3 var(--body); font-style: normal; color: var(--muted); margin-left: var(--sp-2); white-space: nowrap; }
+.ft .sc { font: 700 var(--t-body)/1 var(--display); font-variant-numeric: tabular-nums; min-width: 28px; text-align: right; }
+.ft.lost .nm, .ft.lost .sc { font-weight: 400; color: var(--muted); }
+.frow .tag, .frow .when { margin-left: auto; flex: none; }
+.frow .when { font-size: var(--t-meta); color: var(--muted); white-space: nowrap; }
+.games > .lv { margin: 0; }
+@media (min-width: 1280px) {
+  .rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rows .frow:nth-child(odd) { border-right: 1px solid var(--rule); }
+}
 .empty.tight { padding-block: var(--sp-6); }
 
 /* The board: a row per game, a column per picker; each cell has an away slot over a home slot. */

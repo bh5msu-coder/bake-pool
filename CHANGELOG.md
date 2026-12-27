@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.25.1 — 2026-12-27 · Live view rows rebuilt
+- **Fixed: the Final list on the Live view was scrambled**, with scores overlapping team names. Its rows reused a
+  class name that the picks screen also styles. Each finished game is now two lines, a team and its score per line,
+  with the losing side dimmed, your pick and its line beside the team, and Win or Loss at the end.
+- **Still to come uses the same row**, with the kickoff time at the end. On wide screens both lists run two across.
+
 ## 0.25.0 — 2026-12-27 · Phone fixes, desktop motion and final scores
 - **Phones: taps no longer leave a button looking hovered.** Hover styles now apply only on devices with a pointer.
 - **Phones: the "Picking as" menu no longer zooms the page** on an iPhone (fields are 16px on touch screens), and
