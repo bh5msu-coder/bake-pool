@@ -18,8 +18,16 @@
 .progress div span { font-weight: 400; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
 .progress div b { display: inline-flex; white-space: nowrap; }
 .progress div.done b { color: var(--win); }
-/* Phones: three across, so five players sit in two even rows instead of leaving one name alone on a second line. */
-.status.compact .progress { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-1) var(--sp-4); }
+/* Phones: everyone on one line, so the games start higher. On a narrow phone the line scrolls sideways instead of wrapping. */
+.status.compact .progress { display: flex; flex-wrap: nowrap; gap: var(--sp-3); overflow-x: auto; scrollbar-width: none; }
+.status.compact .progress::-webkit-scrollbar { display: none; }
+.status.compact .progress div { flex: none; gap: var(--sp-1); font-size: var(--t-meta); }
+.status.compact .progress div span { flex: none; }
+.as-pick { margin-left: auto; }
+/* Narrow phones: slimmer filters, so "Picking as" still fits beside them. */
+@media (max-width: 389px) { .week-tools .pill { padding: 0 var(--sp-3); } .week-tools { gap: var(--sp-1); } }
+/* The sign-in has no tab bar, so the page keeps no room for one and doesn't scroll. */
+body:has(.login) { padding-bottom: 0; }
 .done-bar { display: grid; gap: var(--sp-3); text-align: center; font-size: var(--t-sec); color: var(--muted); margin: var(--sp-6) 0 var(--sp-2); }
 
 /* The season at a glance beside the picks: a bar per picker in their own colour. */
@@ -262,8 +270,21 @@ div.recap-preview { height: 56dvh; padding: var(--sp-4); }
 
 /* ---------- login ---------- */
 .login { min-height: 100dvh; display: grid; place-items: center; padding: var(--sp-6) var(--sp-4); }
-.login .card { width: 100%; max-width: 384px; padding: var(--sp-6); }
-.login h1 { font: 700 var(--t-d2)/1 var(--display); margin: 0 0 var(--sp-1); }
+/* The intro clip ends underwater; the sign-in sits on a still of that water, blurred and darkened, with a little grain. */
+.login { position: relative; isolation: isolate; overflow: hidden; }
+.login::before { content: ""; position: absolute; inset: -48px; z-index: -2; background: #0e1114 url(/water.jpg) center top / cover no-repeat; filter: blur(24px); }
+.login::after {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(to bottom, rgb(14 17 20 / .35) 0%, rgb(14 17 20 / .72) 32%, rgb(14 17 20 / .94) 62%, #0e1114 100%);
+}
+[data-theme="light"] .login { color-scheme: dark; --ink: #eef1f3; --muted: #98a2ab; --sunk: #1d2328; --hover: #242b31; --link: #4fd1a1; }
+.login-body { width: 100%; max-width: 416px; }
+.login h1 { font: 700 3.5rem/1 var(--display); letter-spacing: -.02em; margin: 0 0 var(--sp-2); color: var(--ink); }
+.login-due { margin: 0 0 var(--sp-8); font-size: var(--t-sec); color: var(--muted); font-variant-numeric: tabular-nums; }
+.login h2 { font: 500 var(--t-h3)/1.3 var(--body); margin: 0; color: var(--ink); }
+.login .hint, .login .cta.ghost { margin-top: var(--sp-6); }
 .login h1 em { font-style: normal; color: var(--link); }
 .intro { position: fixed; inset: 0; z-index: 50; padding: 0; border: 0; background: #0e1114; cursor: pointer; transition: opacity var(--dur-3) var(--ease); }
 /* Invisible and click-through until the clip is really playing, and again while it fades out. */
@@ -271,8 +292,19 @@ div.recap-preview { height: 56dvh; padding: var(--sp-4); }
 .intro.waiting { transition: none; }
 .intro video::-webkit-media-controls, .intro video::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; }
 .intro video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.intro video.backdrop { display: none; }
 /* The clip is portrait: on a wide screen show all of it, centred, instead of cropping to a strip. */
-@media (min-aspect-ratio: 1/1) { .intro video { object-fit: contain; } }
+@media (min-aspect-ratio: 1/1) {
+  /* A blurred copy of the clip fills the screen behind it, and the clip's edges fade into that, so it reads as
+     full-width instead of a phone video between two bars. */
+  .intro { overflow: hidden; }
+  .intro video.backdrop { display: block; position: absolute; inset: -64px; width: calc(100% + 128px); height: calc(100% + 128px); object-fit: cover; filter: blur(40px) brightness(.85); }
+  .intro video:not(.backdrop) {
+    position: relative; object-fit: contain;
+    -webkit-mask-image: linear-gradient(to right, transparent calc(50% - 28.125vh), #000 calc(50% - 18vh), #000 calc(50% + 18vh), transparent calc(50% + 28.125vh));
+    mask-image: linear-gradient(to right, transparent calc(50% - 28.125vh), #000 calc(50% - 18vh), #000 calc(50% + 18vh), transparent calc(50% + 28.125vh));
+  }
+}
 /* The names arrive one after another, 40ms apart; each is tappable from its first frame. */
 .who-btn { animation: settle var(--dur-2) var(--ease) backwards; animation-delay: calc(var(--i, 0) * 40ms); }
 .who-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); margin-top: var(--sp-4); }

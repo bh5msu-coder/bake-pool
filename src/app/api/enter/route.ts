@@ -1,6 +1,7 @@
 import { createHmac } from "node:crypto";
 import { NextResponse } from "next/server";
 import { adminClient, userClient } from "@/lib/supabase/server";
+import { GRACE_MINUTES, softDeadline } from "@/lib/deadline";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +16,20 @@ export async function GET() {
   if (!process.env.SUPABASE_SECRET_KEY) return NextResponse.json({ error: "Sign-in isn't set up yet (missing server key)." }, { status: 503 });
   const { data, error } = await adminClient().from("players").select("id,name,initial").eq("kind", "human").order("sort");
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ players: data ?? [] });
+  return NextResponse.json({ players: data ?? [], week: await openWeek().catch(() => null) });
+}
+
+/** The week picks are open for and when they're due, for the line under the title. Null when nothing is open. */
+async function openWeek(): Promise<{ label: string; due: string } | null> {
+  const sb = adminClient();
+  const { data: set } = await sb.from("settings").select("key,value").in("key", ["season", "grace_minutes"]);
+  const get = (k: string) => set?.find((s) => s.key === k)?.value;
+  const { data: rows } = await sb.from("weeks").select("week,label,deadline,games(count)")
+    .eq("season", Number(get("season") ?? new Date().getFullYear())).order("week");
+  type Row = { week: number; label: string | null; deadline: string | null; games: { count: number }[] };
+  const w = ((rows ?? []) as Row[]).find((x) => (x.games?.[0]?.count ?? 0) > 0 && !!x.deadline && Date.parse(x.deadline) > Date.now());
+  if (!w?.deadline) return null;
+  return { label: w.label ?? `Week ${w.week}`, due: softDeadline(w.deadline, Number(get("grace_minutes") ?? GRACE_MINUTES)) };
 }
 
 // Sign in as { player }.
