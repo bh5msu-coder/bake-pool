@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.26.1 — 2026-12-28 · Weekly screen fixes
+- **Picks: the kickoff time fits on one line.** "Sun 5:00 PM" no longer breaks across three lines beside every game.
+- **Picks on a phone: the player counts sit three across**, so nobody is left alone on a second line.
+- **Pool, Stats and League on a desktop: line charts fill their card** (up to 440px tall) instead of leaving the
+  bottom half empty beside a taller table.
+- **Eliminator: team cards in a row share one height.** A used team shows a short "Used" on the right instead of a
+  wrapped "already used", and voters' initials overlap so the matchup keeps its room.
+- **Stats leaderboard: one line under each name.** Beside the chart the season count is dropped and the pick count stays.
+
 ## 0.26.0 — 2026-12-27 · Over .500 by percent
 - **Stats has a new "Over .500" table**: each picker's total, then every season, then NFL and CFB, side by side.
   A Percent / Games switch reads it as win % minus 50 (54.2% shows as +4.2%) or as wins minus losses. The other

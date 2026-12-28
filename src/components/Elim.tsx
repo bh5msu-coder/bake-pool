@@ -94,8 +94,8 @@ export function ElimTab() {
                   disabled={burned || !open}
                   onClick={() => run("setElimPick", week.id!, me, mine ? null : c.team)}>
                   <span><span className="t" style={burned ? { textDecoration: "line-through" } : undefined}>{c.team}</span>
-                    <span className="o">{c.opp} · {c.line}{burned ? " · already used" : ""}</span></span>
-                  <span className="row tight">{backers.map((p) => <span key={p.id} className={`chip${chipClass(p.id)}${p.id === me ? " me" : ""}`} style={{ background: colorOf(p.id) }}>{p.initial}</span>)}</span>
+                    <span className="o">{c.opp} · {c.line}</span></span>
+                  {burned ? <span className="o">Used</span> : <span className="row tight overlap">{backers.map((p) => <span key={p.id} className={`chip${chipClass(p.id)}${p.id === me ? " me" : ""}`} style={{ background: colorOf(p.id) }}>{p.initial}</span>)}</span>}
                 </button>
               );
             })}

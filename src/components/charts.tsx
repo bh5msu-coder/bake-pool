@@ -7,17 +7,22 @@ import { colorOf, cvar } from "@/lib/players";
 import { fmtPct, fmtRec, type Rec } from "@/lib/scoring";
 import { useHop } from "./ui";
 
-function useWidth<T extends HTMLElement>() {
+function useSize<T extends HTMLElement>() {
   const ref = useRef<T>(null);
-  const [w, setW] = useState(0);
+  const [size, setSize] = useState({ w: 0, h: 0 });
   useLayoutEffect(() => {
     if (!ref.current) return;
-    const ro = new ResizeObserver(([e]) => setW(Math.round(e.contentRect.width)));
+    const ro = new ResizeObserver(([e]) => {
+      const w = Math.round(e.contentRect.width), h = Math.round(e.contentRect.height);
+      setSize((s) => (s.w === w && s.h === h ? s : { w, h }));
+    });
     ro.observe(ref.current);
     return () => ro.disconnect();
   }, []);
-  return [ref, w] as const;
+  return [ref, size.w, size.h] as const;
 }
+/** Tallest a line chart grows when its card is stretched by a taller neighbour. */
+const MAX_H = 440;
 
 export function ChartCard({ title, sub, legend, table, extra, children, className = "" }: {
   title: string; sub?: string; legend?: ReactNode; extra?: ReactNode; table: ReactNode; children: ReactNode; className?: string;
@@ -65,14 +70,15 @@ export interface LineSeries { id: string; name: string; values: number[] }
 export function LineChart({ labels, series, highlight = [], format = (v) => `${v > 0 ? "+" : ""}${v}`, height = 260 }: {
   labels: string[]; series: LineSeries[]; highlight?: string[]; format?(v: number): string; height?: number;
 }) {
-  const [ref, width] = useWidth<HTMLDivElement>();
+  const [ref, width, avail] = useSize<HTMLDivElement>();
   const [hover, setHover] = useState<number | null>(null);
   const all = series.flatMap((s) => s.values);
   const yt = ticks(Math.min(0, ...all), Math.max(0, ...all));
   // Every line is named at its end (no legend to match colours against), so leave room for the longest label.
   const endChars = Math.max(0, ...series.map((s) => `${s.name} ${format(s.values.at(-1) ?? 0)}`.length));
   const m = { t: 12, r: Math.max(72, endChars * 7 + 34), b: 28, l: 36 };
-  const W = Math.max(width, 280), H = height;
+  // The box is at least `height` tall; when the card is stretched it is taller, and the chart uses that room.
+  const W = Math.max(width, 280), H = Math.min(MAX_H, Math.max(height, avail));
   const iw = W - m.l - m.r, ih = H - m.t - m.b;
   const x = (i: number) => m.l + (labels.length < 2 ? iw / 2 : (i / (labels.length - 1)) * iw);
   const y = (v: number) => m.t + ih - ((v - yt[0]) / (yt.at(-1)! - yt[0] || 1)) * ih;
@@ -95,9 +101,9 @@ export function LineChart({ labels, series, highlight = [], format = (v) => `${v
   }
 
   return (
-    <div className="viz" ref={ref}>
+    <div className="viz fill" ref={ref} style={{ "--viz-min": `${height}px` } as CSSProperties}>
       {width > 0 && (
-        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Line chart: ${series.map((s) => `${s.name} ${format(s.values[last])}`).join(", ")}`}>
+        <svg viewBox={`0 0 ${W} ${H}`} height={H} role="img" aria-label={`Line chart: ${series.map((s) => `${s.name} ${format(s.values[last])}`).join(", ")}`}>
           {yt.map((v) => (
             <g key={v}>
               <line className={v === 0 ? "baseline" : "gridline"} x1={m.l} x2={W - m.r} y1={y(v)} y2={y(v)} />
