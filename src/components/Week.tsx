@@ -102,6 +102,7 @@ export function WeekTab() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [weekKey, weekOpen, as]);
 
+  const [resShow, setResShow] = useState<"all" | "W" | "L">("all");
   const nav = <WeekNav />;
 
   if (!week) {
@@ -206,13 +207,19 @@ export function WeekTab() {
                 )}
               </div>
             )}
-            {!useSlip && <div className="cover-key">
+            {!open && visible && <ResultStrip games={proj} show={resShow} onShow={setResShow}
+              onJump={(n) => { setResShow("all"); requestAnimationFrame(() => document.querySelector(`.rr[data-num="${n}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" })); }} />}
+            {!open && visible && <div className="games rr-list">
+              {proj.filter((g) => resShow === "all" || grade(entryPick(g, ids) ?? undefined, g.result) === resShow)
+                .map((g) => <ResultRow key={g.id ?? g.num} game={g} live={live.get(g.num)} onMore={() => setDetail(g)} />)}
+            </div>}
+            {!useSlip && open && <div className="cover-key">
               <span><u />{as === me ? "Your pick" : `${season.players.find((p) => p.id === as)?.name}'s pick`}</span>
               {visible && <span><IconCheck className="icon sm entry-ck" />Group entry</span>}
               {(live.size > 0 || week.games.some((g) => g.result)) && <span><b className="cov-eg">−3.5</b>Green spread: covers</span>}
             </div>}
             {useSlip && <Slip secs={secs} as={as} canPick={canPick} live={live} onMore={setDetail} onPicked={jumpFrom} />}
-            {!useSlip && secs.map((sec) => (
+            {!useSlip && (open || !visible) && secs.map((sec) => (
               <div key={sec.key}>
                 <h2 className={`sec-h${sec.live ? " live" : ""}`}>
                   {sec.live && <span className="live-dot" />}{sec.title}<span className="n">{sec.games.length}</span>
@@ -545,7 +552,7 @@ function GameRow({ game: g, open, hidden, as, live, onMore, onPicked }: {
     // Season records: straight up from ESPN, against the spread worked out from ESPN's closing lines.
     const rec = (isHome ? live?.homeRec : live?.awayRec) ?? null;
     const ats = (isHome ? live?.homeAts : live?.awayAts) ?? null;
-    const cls = ["mu-side", mine && "mine", coverTeam === t && "cover", finished && coverTeam && coverTeam !== "PUSH" && coverTeam !== t && "out"].filter(Boolean).join(" ");
+    const cls = ["mu-side", mine && "mine", entry === t && "entry", coverTeam === t && "cover", finished && coverTeam && coverTeam !== "PUSH" && coverTeam !== t && "out"].filter(Boolean).join(" ");
     return (
       <button className={cls} disabled={!open || !g.id} aria-pressed={mine}
         aria-label={`${t} ${spreadFor(t, g.fav, g.spread)}${score !== null ? `, ${score} points` : ""}${mine ? ", your pick" : ""}${entry === t ? ", group entry" : ""}${coverTeam === t ? (finished ? ", covered" : ", covering") : ""}`}
@@ -584,7 +591,7 @@ function GameRow({ game: g, open, hidden, as, live, onMore, onPicked }: {
     : <span>Game {g.num}</span>;
 
   return (
-    <article className="mu full" data-num={g.num} data-blank={g.picks[as] ? undefined : "1"}>
+    <article className="mu full" data-num={g.num} data-res={res ?? undefined} data-blank={g.picks[as] ? undefined : "1"}>
       <button className="mu-meta" onClick={onMore} aria-label={`Details for ${g.away} at ${g.home}`}>
         {head}
         <span className={`lg ${g.league === "NFL" ? "nfl" : "cfb"}`}>{g.league}</span>{sp ? <span>Humans {sp}</span> : null}
@@ -593,6 +600,67 @@ function GameRow({ game: g, open, hidden, as, live, onMore, onPicked }: {
       </button>
       <div className="mu-sides">{team(g.away, false)}{team(g.home, true)}</div>
     </article>
+  );
+}
+
+/** A closed week's game as one scoreboard row. The submitted side is tinted by how it went; the word says the same. */
+function ResultRow({ game: g, live, onMore }: { game: Game; live?: LiveGame; onMore(): void }) {
+  const { season, me } = useApp();
+  const ids = humans(season.players).map((p) => p.id);
+  const entry = entryPick(g, ids);
+  const started = !!live && live.state !== "pre";
+  const finished = !!g.result || live?.state === "post";
+  const cover = g.result ?? (started ? live!.covering : null);
+  const res = grade(entry ?? undefined, cover);
+  const tone = res === "W" ? "win" : res === "L" ? "loss" : res === "P" ? "push" : "";
+  const word = !res ? null : res === "P" ? "Push" : finished ? (res === "W" ? "Win" : "Loss") : res === "W" ? "Covering" : "Behind";
+  const line = (t: string, isHome: boolean) => {
+    const score = started ? (isHome ? live!.homeScore : live!.awayScore) : null;
+    const other = started ? (isHome ? live!.awayScore : live!.homeScore) : null;
+    return (
+      <span className={`rr-t${entry === t ? " sub" : ""}${finished && score !== null && other !== null && score < other ? " lost" : ""}`}>
+        <span className="nm">{isHome && <span className="at">@</span>}{t}<small>{spreadFor(t, g.fav, g.spread)}</small></span>
+        <span className="who">{season.players.filter((p) => g.picks[p.id] === t).map((p) => (
+          <span key={p.id} className={`chip${chipClass(p.id)}${p.id === me ? " me" : ""}`} style={{ background: colorOf(p.id) }} title={p.name}>{p.initial}</span>
+        ))}</span>
+        <b className="sc">{score ?? ""}</b>
+      </span>
+    );
+  };
+  return (
+    <button className={`rr ${tone}`} data-num={g.num} onClick={onMore}
+      aria-label={`${g.away} at ${g.home}. Submitted ${entry ?? "nothing"}${word ? `, ${word.toLowerCase()}` : ""}. Details`}>
+      <span className="rr-teams">{line(g.away, false)}{line(g.home, true)}</span>
+      <span className={`tag res ${tone === "push" ? "signal" : tone}`}>{word ?? (live?.start ? timeFmt.format(new Date(live.start)) : `Game ${g.num}`)}</span>
+    </button>
+  );
+}
+
+/** The week's submitted picks in game order, one square each, and the filter that goes with them. */
+function ResultStrip({ games, show, onShow, onJump }: { games: Game[]; show: "all" | "W" | "L"; onShow(s: "all" | "W" | "L"): void; onJump(num: number): void }) {
+  const { season } = useApp();
+  const ids = humans(season.players).map((p) => p.id);
+  const gr = games.map((g) => ({ g, r: grade(entryPick(g, ids) ?? undefined, g.result) }));
+  const w = gr.filter((x) => x.r === "W").length, l = gr.filter((x) => x.r === "L").length;
+  let best = 0, run = 0;
+  for (const x of gr) { run = x.r === "W" ? run + 1 : 0; best = Math.max(best, run); }
+  return (
+    <div className="rstrip">
+      <div className="row wrap-row">
+        <div className="pills" role="group" aria-label="Show">
+          {([["all", "All", games.length], ["W", "Wins", w], ["L", "Losses", l]] as const).map(([k, label, n]) => (
+            <button key={k} className="pill" aria-pressed={show === k} onClick={() => onShow(k)}>{label}<small>{n}</small></button>
+          ))}
+        </div>
+        {best > 1 && <span className="run">Best run: {best} straight</span>}
+      </div>
+      <div className="sq" aria-label={`Submitted picks in game order: ${w} wins, ${l} losses`}>
+        {gr.map(({ g, r }) => (
+          <button key={g.num} className={r === "W" ? "win" : r === "L" ? "loss" : r === "P" ? "push" : ""} onClick={() => onJump(g.num)}
+            aria-label={`Game ${g.num}, ${g.away} at ${g.home}${r ? `, ${r === "W" ? "win" : r === "L" ? "loss" : "push"}` : ""}`} />
+        ))}
+      </div>
+    </div>
   );
 }
 

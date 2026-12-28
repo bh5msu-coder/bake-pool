@@ -1,6 +1,7 @@
-/* BAKE Pool design tokens: "Slate and mint" (see .ux-profile.md).
-   Dark-first: graphite page, one step lighter for panels, and a single mint accent.
-   Mint = your pick and the one main action. Green = win, red = loss, amber = heads-up. Each player keeps a fixed colour.
+/* BAKE Pool design tokens: "Slate and chalk" (see .ux-profile.md).
+   Dark-first: graphite page, one step lighter for panels, and a chalk-white accent with no hue.
+   Chalk = your pick and the one main action. Green = win and red = loss, and nothing else on the site is green or red
+   (bar each player's fixed colour dot). Amber = heads-up.
    No team colours anywhere. Light theme is the alternate (html[data-theme="light"], set before first paint).
    Every size, gap, radius and control height in the app comes from the scales below. */
 :root {
@@ -13,20 +14,20 @@
   --scrim: rgba(5, 7, 9, .66); --shade: rgba(0, 0, 0, .3);
   /* the sidebar and the phone tab bar: one step darker than the page, dark in both themes */
   --band: #0b0e10; --band-2: #1d2328; --band-ink: #eef1f3; --band-muted: #98a2ab; --band-line: #242b31;
-  --band-accent: #4fd1a1; --band-up: #93d66a; --band-down: #ff8a8d; --band-signal: #ffb84d;
-  /* accent: mint fills carry dark text; --link is the same mint wherever it is text or an outline.
+  --band-accent: #eef1f3; --band-up: #5fdc7c; --band-down: #ff7b7b; --band-signal: #ffb84d;
+  /* accent: chalk fills carry dark text; --link is a slightly softer chalk wherever it is text or an outline.
      A pick is the soft fill with the bright text and line, so the solid fill stays for the one main button. */
-  --accent: #4fd1a1; --accent-ink: #05261a; --accent-soft: #12382b; --accent-line: #2f8f6c; --accent-text: #a4f2d2; --link: #4fd1a1;
+  --accent: #eef1f3; --accent-ink: #0e1114; --accent-soft: #262d33; --accent-line: #8d98a2; --accent-text: #ffffff; --link: #d5dbe0;
   --signal: #ffb84d; --signal-soft: #33270f;
-  --win: #93d66a; --win-fill: #6fbf45; --win-soft: #1c2e14;
-  --loss: #ff8a8d; --loss-fill: #d8454a; --loss-soft: #341a20; --on-fill: #ffffff;
+  --win: #5fdc7c; --win-fill: #34c25a; --win-soft: #123420;
+  --loss: #ff7b7b; --loss-fill: #e5484d; --loss-soft: #3d171b; --on-fill: #ffffff;
   --avatar-ink: #0b0b0b;
   --league-nfl: #7fb2ff; --league-cfb: #ffb84d;
   /* the side nobody picked on a game that has a pick, and the tracks under bars */
   --dim: #12161a; --dim-ink: #87919b; --track: #2a3239; --seg-track: #161a1e; --seg-on: #2a3239;
   /* players: categorical slots 1-5, fixed order (never by rank) */
   --p-brad: #4b93ec; --p-andrew: #eb6834; --p-kevin: #1fb981; --p-eric: #eda100; --p-claude: #e87ba4;
-  --p-entry: #eef1f3; --p-majority: #87919b; --p-leader: #a59cff; --p-cutoff: #93d66a;
+  --p-entry: #eef1f3; --p-majority: #87919b; --p-leader: #a59cff; --p-cutoff: #5fdc7c;
   /* diverging (win % around .500): blue <-> red, graphite midpoint. Heatmaps run cold (blue) to hot (red). */
   --div-neg: #ef5b60; --div-mid: #2a3239; --div-pos: #3d8bf2;
   --heat-hot: var(--div-neg); --heat-cold: var(--div-pos); --heat-on-mid: #ffffff; --heat-on-high: #0e1114;
@@ -59,13 +60,13 @@
   --shadow-pop: 0 2px 4px rgba(14, 17, 20, .06), 0 8px 16px rgba(14, 17, 20, .08), 0 16px 32px rgba(14, 17, 20, .10);
   --shadow-tip: 0 1px 2px rgba(14, 17, 20, .05), 0 4px 8px rgba(14, 17, 20, .06), 0 8px 24px rgba(14, 17, 20, .08);
   --scrim: rgba(14, 17, 20, .45); --shade: rgba(14, 17, 20, .14);
-  --accent: #0f7a57; --accent-ink: #ffffff; --accent-soft: #dff5ec; --accent-line: #0f7a57; --accent-text: #0a5a40; --link: #0b6548;
+  --accent: #0e1114; --accent-ink: #ffffff; --accent-soft: #e2e7ea; --accent-line: #0e1114; --accent-text: #0e1114; --link: #0e1114;
   --signal: #8a5a00; --signal-soft: #fdf0d5;
-  --win: #2c6b0f; --win-fill: #4f9a2a; --win-soft: #e6f4dc;
+  --win: #17692f; --win-fill: #2fa84f; --win-soft: #e0f4e5;
   --loss: #b3262b; --loss-fill: #d63a3f; --loss-soft: #fbe6e7;
   --league-nfl: #1560d4; --league-cfb: #8a5a00;
   --dim: #eef1f2; --dim-ink: #5f6973; --track: #dde3e6; --seg-track: #dde3e6; --seg-on: #ffffff;
-  --p-entry: #0e1114; --p-majority: #858e9a; --p-leader: #6250d6; --p-cutoff: #2c6b0f;
+  --p-entry: #0e1114; --p-majority: #858e9a; --p-leader: #6250d6; --p-cutoff: #17692f;
   --div-neg: #d03b3b; --div-mid: #eef0f3; --div-pos: #2a78d6; --heat-on-mid: #0e1114; --heat-on-high: #ffffff;
   --team-mix: 100%;
   color-scheme: light;

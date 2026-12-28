@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.27.1 — 2026-12-28 · Win / Loss follows the submitted pick
+## 0.28.0 — 2026-12-28 · Chalk accent, scoreboard rows, Win / Loss follows the submitted pick
+- **New colours: green and red now mean only win and loss.** The mint accent is gone. Your pick, the main button
+  and the current tab are chalk white (ink black in the light theme). Win is a truer green, loss a stronger red.
+- **A finished week's Picks tab is one scoreboard row per game:** both teams, the line, who took each side and the
+  score. The submitted side is tinted green or red and the row ends in Win, Loss or Push. Tap a row for details.
+- **Above the rows:** All / Wins / Losses filters, the best run of wins, and a strip of one square per game in
+  order. Tap a square to jump to that game.
+- Team records, the Humans split and the three-item colour key are off this screen. Records and the split are still
+  in game details. Open weeks are unchanged apart from the colours.
 - **The Win / Loss word on a game is now about the submitted pick**, not your own pick. Before, a game the entry
   won could read "Loss" because you had the other side.
 - **Game details:** only the Submitted row shows Win / Loss / Push. Each person's pick is listed without a word.
