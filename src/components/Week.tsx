@@ -531,7 +531,8 @@ function GameRow({ game: g, open, hidden, as, live, onMore, onPicked }: {
   const ids = humans(season.players).map((p) => p.id);
   const entry = hidden ? null : entryPick(g, ids);
   const sp = hidden ? null : split(g, ids);
-  const my = grade(g.picks[me], g.result);
+  // The Win / Loss word is about the submitted pick, never one person's own pick.
+  const res = grade(entry ?? undefined, g.result);
   const started = !!live && live.state !== "pre";
   const finished = !!g.result || live?.state === "post";
   const coverTeam = g.result ?? (started ? live!.covering : null);
@@ -587,7 +588,7 @@ function GameRow({ game: g, open, hidden, as, live, onMore, onPicked }: {
       <button className="mu-meta" onClick={onMore} aria-label={`Details for ${g.away} at ${g.home}`}>
         {head}
         <span className={`lg ${g.league === "NFL" ? "nfl" : "cfb"}`}>{g.league}</span>{sp ? <span>Humans {sp}</span> : null}
-        {my && <span className={`tag res ${my === "W" ? "win" : my === "L" ? "loss" : "signal"}`}>{my === "P" ? "Push" : my === "W" ? "Win" : "Loss"}</span>}
+        {res && <span className={`tag res ${res === "W" ? "win" : res === "L" ? "loss" : "signal"}`}>{res === "P" ? "Push" : res === "W" ? "Win" : "Loss"}</span>}
         <span className="more">Details<IconChevronRight className="icon sm" /></span>
       </button>
       <div className="mu-sides">{team(g.away, false)}{team(g.home, true)}</div>
@@ -658,7 +659,8 @@ export function GameSheet({ game: g, week, live, hidden, onClose }: { game: Game
       )}
       <div className="list">
         {rows.map(([id, name, pick, note]) => {
-          const gr = grade(pick, g.result);
+          // Only the submitted pick wears Win / Loss. Each person's own pick is just listed.
+          const gr = id === ENTRY ? grade(pick, g.result) : null;
           return (
             <div className="kv" key={id}>
               <span className="lab"><i className="dot" style={cvar(id)} />{name}</span>

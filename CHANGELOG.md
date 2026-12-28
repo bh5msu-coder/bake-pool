@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.27.1 — 2026-12-28 · Win / Loss follows the submitted pick
+- **The Win / Loss word on a game is now about the submitted pick**, not your own pick. Before, a game the entry
+  won could read "Loss" because you had the other side.
+- **Game details:** only the Submitted row shows Win / Loss / Push. Each person's pick is listed without a word.
+
 ## 0.27.0 — 2026-12-28 · Sign-in, intro and phone header
 - **Picks on a phone: the first game starts about 70px higher.** Everyone's count sits on one line, and
   "Picking as" (Brad only) moved beside the All games / To pick filters as a short "As you" menu.
