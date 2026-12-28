@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.28.1 — 2026-12-28 · Icon, splash and share pictures in the new colours
+- **App icon, favicon and iPhone splash screens:** graphite tile, chalk BAKE, green bar. The old bright blue is gone.
+  A phone that already has the app on its home screen keeps the old icon until the app is removed and added again.
+- **Weekly recap share picture** uses the same graphite, chalk, green and red as the site.
+- **Link preview picture:** "BAKE Pool" all in chalk with a green bar. Chat apps cache previews, so old links can
+  show the old picture for a while.
+
 ## 0.28.0 — 2026-12-28 · Chalk accent, scoreboard rows, Win / Loss follows the submitted pick
 - **New colours: green and red now mean only win and loss.** The mint accent is gone. Your pick, the main button
   and the current tab are chalk white (ink black in the light theme). Win is a truer green, loss a stronger red.

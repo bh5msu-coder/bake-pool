@@ -42,13 +42,13 @@ export function recapCardModel(r: Recap): RecapCard {
   };
 }
 
-// The dark "Stadium Night" tokens from styles/tokens.css, fixed here so the picture looks the same whatever theme the
+// The dark "Slate and chalk" tokens from styles/tokens.css, fixed here so the picture looks the same whatever theme the
 // person sharing it uses.
 const C = {
-  page: "#0a0d12", surface: "#141a22", ring: "rgba(255,255,255,.09)", rule: "#242d39",
-  ink: "#f4f6f8", muted: "#a9b3bf", faint: "#8893a1", win: "#2ee68a", loss: "#ff6b6f", blue: "#1560d4",
+  page: "#0e1114", surface: "#161a1e", ring: "rgba(255,255,255,.07)", rule: "#242b31",
+  ink: "#eef1f3", muted: "#98a2ab", faint: "#87919b", win: "#5fdc7c", loss: "#ff7b7b", tile: "#262d33", bar: "#34c25a",
 };
-const PLAYER: Record<string, string> = { brad: "#3987e5", andrew: "#eb6834", kevin: "#1baf7a", eric: "#eda100", claude: "#e87ba4" };
+const PLAYER: Record<string, string> = { brad: "#4b93ec", andrew: "#eb6834", kevin: "#1fb981", eric: "#eda100", claude: "#e87ba4" };
 const toneColor = (t?: Tone) => (t === "up" ? C.win : t === "down" ? C.loss : C.ink);
 
 export const RECAP_W = 1080, RECAP_H = 1350;
@@ -83,9 +83,9 @@ export async function drawRecap(m: RecapCard): Promise<Blob> {
   ctx.strokeStyle = C.ring; ctx.lineWidth = 2; ctx.stroke();
 
   // The BAKE mark, as on the app icon: white letters on a blue tile over a green bar.
-  box(L, 96, 104, 104, 23, C.blue);
-  text("BAKE", L + 52, 158, font(600, 33), "#ffffff", "center");
-  box(L + 28, 166, 48, 6, 3, C.win);
+  box(L, 96, 104, 104, 23, C.tile);
+  text("BAKE", L + 52, 158, font(600, 33), C.ink, "center");
+  box(L + 28, 166, 48, 6, 3, C.bar);
   text("BAKE POOL", L + 132, 136, font(600, 28), C.faint);
   text(m.title, L + 132, 192, font(600, 52, display), C.ink, "left", R - L - 132);
 
