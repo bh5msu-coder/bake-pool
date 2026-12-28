@@ -198,6 +198,12 @@ export function WeekTab() {
                     ))}
                   </div>
                 )}
+                {/* Phones: "Picking as" shares this row instead of taking one of its own above the games. */}
+                {open && isAdmin && (
+                  <select aria-label="Picking as" value={as} onChange={(e) => setAs(e.target.value)} className="btn sm mob-only as-pick">
+                    {season.players.filter((p) => p.id === me || p.kind === "bot").map((p) => <option key={p.id} value={p.id}>{`As ${p.id === me ? "you" : p.name}`}</option>)}
+                  </select>
+                )}
               </div>
             )}
             {!useSlip && <div className="cover-key">
@@ -370,7 +376,7 @@ function Status({ week, as, setAs, compact }: { week: Week; as: string; setAs(id
           </div>
         )}
       </div>}
-      {(!compact || isAdmin) && <div>
+      {!compact && <div>
         <div className="row">
           {isAdmin ? (
             <label className="lab row">

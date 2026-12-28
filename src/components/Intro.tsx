@@ -12,6 +12,7 @@ const SEEN = "bake.intro.v1";
 export function Intro() {
   const [phase, setPhase] = useState<"off" | "waiting" | "playing" | "leaving">("off");
   const video = useRef<HTMLVideoElement>(null);
+  const backdrop = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     try {
@@ -35,6 +36,15 @@ export function Intro() {
     return () => { live = false; clearTimeout(t); };
   }, [phase]);
 
+  // Wide screens: the clip is portrait, so a blurred copy of it plays behind and fills the sides. Phones never start it.
+  useEffect(() => {
+    if (phase !== "playing") return;
+    const b = backdrop.current, v = video.current;
+    if (!b || !v || !window.matchMedia("(min-aspect-ratio: 1/1)").matches) return;
+    b.muted = true; b.currentTime = v.currentTime;
+    b.play().catch(() => {}); // refused: the sides stay the page colour
+  }, [phase]);
+
   const done = useCallback(() => setPhase((p) => (p === "playing" ? "leaving" : p)), []);
   useEffect(() => {
     if (phase === "playing") { const t = setTimeout(done, 4000); return () => clearTimeout(t); } // stalled mid-clip
@@ -44,6 +54,7 @@ export function Intro() {
   if (phase === "off") return null;
   return (
     <button type="button" className={`intro ${phase}`} onClick={done} aria-label="Skip intro" tabIndex={phase === "playing" ? 0 : -1}>
+      <video ref={backdrop} className="backdrop" src="/intro.mp4" muted playsInline preload="none" disablePictureInPicture aria-hidden tabIndex={-1} />
       <video ref={video} src="/intro.mp4" muted playsInline preload="auto" disablePictureInPicture
         onPlaying={() => setPhase((p) => (p === "waiting" ? "playing" : p))} onEnded={done} onError={() => setPhase("off")} />
     </button>

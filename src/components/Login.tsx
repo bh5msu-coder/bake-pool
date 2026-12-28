@@ -2,18 +2,20 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { colorOf } from "@/lib/players";
 import { InstallApp } from "./InstallApp";
+import { fmtDeadline } from "@/lib/deadline";
 
 type Who = { id: string; name: string; initial: string };
 
 /** Tap your name to sign in. No email, no PIN. */
 export function Login({ error }: { error?: string | null }) {
   const [players, setPlayers] = useState<Who[] | null>(null);
+  const [week, setWeek] = useState<{ label: string; due: string } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(error ?? null);
 
   useEffect(() => {
     fetch("/api/enter").then((r) => r.json()).then((j) => {
-      if (j.error) setMsg(j.error); else setPlayers(j.players);
+      if (j.error) setMsg(j.error); else { setPlayers(j.players); setWeek(j.week ?? null); }
     }).catch(() => setMsg("Couldn't reach the server. Check your connection."));
   }, []);
 
@@ -27,9 +29,11 @@ export function Login({ error }: { error?: string | null }) {
 
   return (
     <main className="login">
-      <div className="card">
+      <div className="login-body">
         <h1>BAKE <em>Pool</em></h1>
-        <p className="hint flush">Who&apos;s picking?</p>
+        {/* The line keeps its height while the week loads, so the names don't jump. */}
+        <p className="login-due">{week ? `${week.label} · picks due ${fmtDeadline(week.due)}` : "\u00a0"}</p>
+        <h2>Who&apos;s picking?</h2>
         <div className="who-grid">
           {(players ?? []).map((p, i) => (
             <button key={p.id} className="who-btn" style={{ "--i": i } as CSSProperties} disabled={!!busy} onClick={() => enter(p)}>

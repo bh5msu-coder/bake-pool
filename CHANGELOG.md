@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.27.0 — 2026-12-28 · Sign-in, intro and phone header
+- **Picks on a phone: the first game starts about 70px higher.** Everyone's count sits on one line, and
+  "Picking as" (Brad only) moved beside the All games / To pick filters as a short "As you" menu.
+- **New sign-in screen.** No card: a bigger title, the open week and when picks are due, then the names, on a
+  blurred still of the intro clip's water. It looks the same in the light theme. It no longer scrolls.
+- **Intro clip on a desktop:** a blurred copy of the clip fills the screen behind it and its edges fade out, so
+  there are no hard bars. It is still a portrait clip in the middle of the screen.
+- **Links to the site now show a picture** in a group chat (`public/og.png`, made by `scripts/make-og.mjs`).
+- The sign-in names request now also returns the open week's label and due time (no picks, no records).
+
 ## 0.26.1 — 2026-12-28 · Weekly screen fixes
 - **Picks: the kickoff time fits on one line.** "Sun 5:00 PM" no longer breaks across three lines beside every game.
 - **Picks on a phone: the player counts sit three across**, so nobody is left alone on a second line.

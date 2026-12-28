@@ -25,6 +25,9 @@ const SPLASH = [[430, 932, 3], [393, 852, 3], [428, 926, 3], [390, 844, 3], [375
 export const metadata: Metadata = {
   title: "BAKE Pool",
   description: "Weekly picks, standings and eliminator for the BAKE pool.",
+  // The picture a pasted link shows in a group chat (made by scripts/make-og.mjs).
+  openGraph: { title: "BAKE Pool", description: "Weekly picks, standings and eliminator for the BAKE pool.", type: "website", images: [{ url: "/og.png", width: 1200, height: 630, alt: "BAKE Pool" }] },
+  twitter: { card: "summary_large_image", images: ["/og.png"] },
   appleWebApp: {
     capable: true, title: "BAKE Pool", statusBarStyle: "black-translucent",
     // What an iPhone shows while the app opens from the Home Screen (made by scripts/make-icons.mjs).
