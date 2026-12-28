@@ -18,8 +18,8 @@
 .progress div span { font-weight: 400; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
 .progress div b { display: inline-flex; white-space: nowrap; }
 .progress div.done b { color: var(--win); }
-.status.compact .progress { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); }
-.status.compact .progress div span { flex: none; }
+/* Phones: three across, so five players sit in two even rows instead of leaving one name alone on a second line. */
+.status.compact .progress { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-1) var(--sp-4); }
 .done-bar { display: grid; gap: var(--sp-3); text-align: center; font-size: var(--t-sec); color: var(--muted); margin: var(--sp-6) 0 var(--sp-2); }
 
 /* The season at a glance beside the picks: a bar per picker in their own colour. */
@@ -39,7 +39,9 @@
 .day:first-child .sec-h { margin-top: var(--sp-4); }
 .games { display: grid; gap: var(--sp-2) var(--sp-6); align-items: start; }
 /* Before lock a game is one row: when it kicks off (tap it for details), then a button per team. */
-.mu { min-width: 0; display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 6px; align-items: center; }
+/* The kickoff column is wide enough for "Sun 12:15 AM" on one line, so every row reads as two lines: when, then league. */
+.mu { min-width: 0; display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 6px; align-items: center; }
+.mu:not(.full) .mu-meta > span:first-child { white-space: nowrap; }
 .mu-meta {
   display: grid; align-content: center; gap: 0; min-height: var(--h-lg); padding: 0; border: 0; background: transparent;
   text-align: left; font: 400 .75rem/1.35 var(--body); color: var(--muted); border-radius: var(--r-sm); font-variant-numeric: tabular-nums;
@@ -205,6 +207,11 @@ div.recap-preview { height: 56dvh; padding: var(--sp-4); }
 .cand .t { font: 600 var(--t-body)/1.3 var(--body); }
 .cand .o { font-size: var(--t-sec); color: var(--muted); }
 .cand > * { min-width: 0; }
+/* Cards in a row share one height, and voters' chips overlap so the matchup keeps its room. */
+.elim-vote .games { align-items: stretch; }
+.cand .overlap .chip + .chip { margin-left: -8px; }
+.cand .overlap .chip:not(.me) { box-shadow: 0 0 0 2px var(--sunk); }
+.cand.mine .overlap .chip:not(.me) { box-shadow: 0 0 0 2px var(--surface); }
 .cand .t, .cand .o { overflow-wrap: break-word; }
 .burned { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .burned span { font-size: var(--t-sec); padding: var(--sp-1) var(--sp-2); border-radius: var(--r-sm); background: var(--sunk); color: var(--muted); text-decoration: line-through; text-decoration-color: var(--faint); }

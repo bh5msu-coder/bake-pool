@@ -159,7 +159,7 @@ function Overview({ games, who, scope }: P) {
           return (
             <div className="lb" key={x.id}>
               <span className="rk" style={{ color: "var(--faint)", fontSize: "var(--t-sec)" }}>{x.id === SUBMITTED.id ? "" : i + 1}</span>
-              <span className="nm"><i className="dot" style={cvar(x.id)} /><span>{x.name}<small><span className="hide-s">{x.yrs.length > 1 ? `${x.yrs.length} seasons` : x.yrs[0]} · </span>{n(x.r).toLocaleString()} picks{thin(x.r)}</small></span></span>
+              <span className="nm"><i className="dot" style={cvar(x.id)} /><span>{x.name}<small><span className="hide-s hide-m">{x.yrs.length > 1 ? `${x.yrs.length} seasons` : x.yrs[0]} · </span>{n(x.r).toLocaleString()} picks{thin(x.r)}</small></span></span>
               <span className="num strong">{fmtRec(x.r)}</span>
               <span className="num">{fmtPct(x.r)}</span>
               <span className={`num hide-s ${edge >= 0 ? "pos" : "neg"}`}>{edge > 0 ? "+" : ""}{edge} pts</span>
