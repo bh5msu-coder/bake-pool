@@ -72,7 +72,7 @@ body:has(.login) { padding-bottom: 0; }
 .mu-side .nm, .mu-side .nm.md, .mu-side .nm.sm { font: 600 .875rem/1.3 var(--body); min-width: 0; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mu-side .ln { font: 500 var(--t-meta)/1.3 var(--body); color: var(--muted); font-variant-numeric: tabular-nums; display: flex; align-items: baseline; gap: var(--sp-2); }
 .mu-side .ln small { font: 400 .75rem/1.3 var(--body); }
-/* The side you took: soft mint fill, mint line and a tick. The side you passed on goes quiet. */
+/* The side you took: soft chalk fill, chalk line and a tick. The side you passed on goes quiet. */
 .mu-side[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent-text); padding-right: var(--sp-8); }
 .mu-side[aria-pressed="true"] .ln { color: inherit; }
 .mu-side[aria-pressed="true"]::after {
@@ -111,7 +111,7 @@ body:has(.login) { padding-bottom: 0; }
 .mu.full .mu-side .who .chip.me { box-shadow: 0 0 0 2px var(--accent); }
 .mu.full .mu-side .sc { grid-area: sc; align-self: start; font: 700 var(--t-d1)/1 var(--display); font-variant-numeric: tabular-nums; text-align: right; color: var(--ink); }
 .mu.full .mu-side .sc:empty { display: none; }
-.mu-side.cover .ln { background: var(--win-fill); color: #0c1f04; border-radius: var(--r-sm); padding: 0 var(--sp-2); }
+.mu-side.cover .ln { background: var(--win-fill); color: #06200e; border-radius: var(--r-sm); padding: 0 var(--sp-2); }
 /* A finished game: the side that did not cover goes quiet. */
 .mu.full .mu-side.out { background: var(--dim); color: var(--dim-ink); border-color: var(--rule); }
 .mu.full .mu-side.out .sc { color: var(--dim-ink); }
@@ -121,7 +121,7 @@ body:has(.login) { padding-bottom: 0; }
 .cover-key span { display: inline-flex; align-items: center; gap: var(--sp-2); }
 .cover-key u { width: 14px; height: 14px; border-radius: 4px; background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent-line); }
 .cover-key .entry-ck { margin: 0; }
-.cover-key .cov-eg { font: 600 var(--t-meta)/1.4 var(--body); background: var(--win-fill); color: #0c1f04; border-radius: 4px; padding: 0 var(--sp-1); }
+.cover-key .cov-eg { font: 600 var(--t-meta)/1.4 var(--body); background: var(--win-fill); color: #06200e; border-radius: 4px; padding: 0 var(--sp-1); }
 .week-tools { margin-top: var(--sp-4); }
 .btn.entry-lines { width: 100%; justify-content: space-between; }
 .btn.entry-lines small { font-size: var(--t-sec); color: var(--muted); }
@@ -279,7 +279,7 @@ div.recap-preview { height: 56dvh; padding: var(--sp-4); }
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
     linear-gradient(to bottom, rgb(14 17 20 / .35) 0%, rgb(14 17 20 / .72) 32%, rgb(14 17 20 / .94) 62%, #0e1114 100%);
 }
-[data-theme="light"] .login { color-scheme: dark; --ink: #eef1f3; --muted: #98a2ab; --sunk: #1d2328; --hover: #242b31; --link: #4fd1a1; }
+[data-theme="light"] .login { color-scheme: dark; --ink: #eef1f3; --muted: #98a2ab; --sunk: #1d2328; --hover: #242b31; --link: #d5dbe0; }
 .login-body { width: 100%; max-width: 416px; }
 .login h1 { font: 700 3.5rem/1 var(--display); letter-spacing: -.02em; margin: 0 0 var(--sp-2); color: var(--ink); }
 .login-due { margin: 0 0 var(--sp-8); font-size: var(--t-sec); color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -383,7 +383,7 @@ div.recap-preview { height: 56dvh; padding: var(--sp-4); }
 .slip-dock .meter { position: absolute; left: 0; right: 0; top: 0; height: 3px; border-radius: 0; background: var(--band-2); }
 .slip-dock .meter > i { border-radius: 0; }
 .slip-dock .cta:disabled { color: var(--band-muted); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
-/* Until every game is picked the button only scrolls, so it is an outline; the solid mint is kept for Lock. */
+/* Until every game is picked the button only scrolls, so it is an outline; the solid chalk is kept for Lock. */
 .slip-dock .cta.next { background: transparent; color: var(--band-ink); box-shadow: inset 0 0 0 1px var(--control-line); }
 @media (min-width: 768px) and (max-width: 1023px) { .slip-dock { left: var(--rail-w); bottom: 0; padding-bottom: calc(var(--sp-3) + env(safe-area-inset-bottom, 0px)); } }
 @media (max-width: 767px) {
@@ -496,3 +496,33 @@ div.recap-preview { height: 56dvh; padding: var(--sp-4); }
   .screen[data-enter] .dash > :nth-child(2) { --i: 2; }
   .screen[data-enter] .dash > :nth-child(n + 3) { --i: 3; }
 }
+
+/* ---------- a closed week: one scoreboard row per game, tinted by how the submitted pick went ---------- */
+.rstrip { display: grid; gap: var(--sp-3); margin: var(--sp-3) 0 var(--sp-4); }
+.rstrip .run { margin-left: auto; font-size: var(--t-meta); color: var(--muted); }
+.rstrip .sq { display: flex; gap: 3px; }
+.rstrip .sq button { flex: 1 1 0; min-width: 0; border: 0; padding: 0; height: 12px; border-radius: 3px; background: var(--track); position: relative; }
+.rstrip .sq button::after { content: ""; position: absolute; inset: -16px 0; }
+.rstrip .sq .win { background: var(--win-fill); }
+.rstrip .sq .loss { background: var(--loss-fill); }
+.rstrip .sq .push { background: var(--signal); }
+.rr-list { gap: var(--sp-2) var(--sp-4); }
+.rr { border: 0; color: inherit; font: inherit; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) 72px; align-items: center; gap: var(--sp-2); width: 100%; text-align: left; background: var(--surface); border-radius: var(--r-lg); padding: var(--sp-1); box-shadow: var(--shadow-card); }
+.rr:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+@media (hover: hover) { .rr:hover { background: var(--sunk); } }
+.rr-teams { display: grid; gap: 2px; min-width: 0; }
+.rr-t { display: grid; grid-template-columns: minmax(0, 1fr) auto 32px; align-items: center; gap: var(--sp-2); min-height: 36px; padding: 0 var(--sp-2) 0 var(--sp-3); border-radius: var(--r-md); color: var(--muted); }
+.rr-t .nm { font: 500 .875rem/1.3 var(--body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rr-t .nm .at { color: var(--faint); margin-right: var(--sp-1); }
+.rr-t .nm small { font: 400 var(--t-meta)/1.3 var(--body); font-variant-numeric: tabular-nums; margin-left: var(--sp-2); }
+.rr-t .who { display: flex; gap: 2px; }
+.rr-t .who .chip { min-width: 20px; height: 20px; font: 600 .75rem/20px var(--body); padding: 0; }
+.rr-t .who .chip.me { box-shadow: 0 0 0 2px var(--ink); }
+.rr-t .sc { font: 700 var(--t-h3)/1 var(--display); font-variant-numeric: tabular-nums; text-align: right; color: var(--ink); }
+.rr-t.lost .sc { color: var(--faint); font-weight: 500; }
+.rr-t.sub { color: var(--ink); background: var(--sunk); }
+.rr-t.sub .nm { font-weight: 600; }
+.rr.win .rr-t.sub { background: var(--win-soft); }
+.rr.loss .rr-t.sub { background: var(--loss-soft); }
+.rr .tag { justify-self: center; }
+@media (max-width: 479px) { .rr { grid-template-columns: minmax(0, 1fr) 56px; } .rr .tag { padding: 0 var(--sp-1); } }

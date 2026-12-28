@@ -46,7 +46,7 @@ button.avatar::after { content: ""; position: absolute; inset: -2px; }
 span.avatar { display: inline-grid; place-items: center; }
 .avatar.sm { width: var(--h-sm); height: var(--h-sm); }
 
-/* ---------- tab bar (phones): the current tab turns mint ---------- */
+/* ---------- tab bar (phones): the current tab turns chalk ---------- */
 nav.tabs {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: var(--band); border-top: 1px solid var(--band-line);
   padding: var(--sp-1) max(var(--sp-2), env(safe-area-inset-right, 0px)) calc(var(--sp-1) + env(safe-area-inset-bottom, 0px)) max(var(--sp-2), env(safe-area-inset-left, 0px));
