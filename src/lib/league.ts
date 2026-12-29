@@ -118,6 +118,25 @@ export function rankBy<T>(rows: T[], key: (r: T) => number): Map<T, { rank: numb
   return out;
 }
 
+/** CFP and the NFL playoffs are filled a round at a time, so the app holds fewer games than the period will end with. */
+const MULTI_ROUND = /^(CFP|Playoffs?)$/i;
+
+/**
+ * Games in a period. The Summary tab's row block is only the room set aside on the Picks tab (Week 13 has
+ * 30 rows for a 24-game slate), so once the app holds a slate its own count wins. The block still stands in
+ * for a slate that isn't loaded yet, and for the periods that grow round by round.
+ */
+export function periodSize(label: string, app: number, block: number | undefined, fallback: number): number {
+  if (MULTI_ROUND.test(label)) return Math.max(app, block ?? 0) || fallback;
+  return app || block || fallback;
+}
+
+/** Left edge and width, in percent of a lo..hi scale, for a bar from a to b. Both ends clamp to the scale. */
+export function span(a: number, b: number, lo: number, hi: number): { left: number; width: number } {
+  const at = (v: number) => Math.max(0, Math.min(100, ((v - lo) / (hi - lo)) * 100));
+  return { left: at(a), width: Math.max(0, at(b) - at(a)) };
+}
+
 export function weeklyField(champ: Champ, period: string) {
   const vals = champ.rows.map((r) => r.weekly[period]).filter((v): v is number => v !== undefined).sort((a, b) => a - b);
   if (!vals.length) return null;

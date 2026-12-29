@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.28.3 — 2026-12-29 · Weekly finishes: finished weeks, and bars the right length
+- **Weeks 13, 14 and 15 no longer say "in progress".** The page counted the rows set aside for a week on the
+  sheet (30, 23 and 17) instead of the games actually played (24, 16 and 16), so those weeks could never finish.
+  Bowl and CFP still say in progress until their last game is graded.
+- **Championship odds play out the right number of games.** The same miscount added 14 games that don't exist to
+  the games left in the season.
+- **Worst-to-best line and middle-half band are drawn full length.** Both were cut short, so the BAKE dot could
+  sit past the end of the line and the band showed only in Week 6.
+
 ## 0.28.2 — 2026-12-29 · Two slates open at once, and later playoff rounds
 - **Picks sync covers every open slate.** The sheet and the app used to trade picks for one open week only, the
   first on the schedule. With a CFP round and an NFL week both open, the later one stopped syncing until its lock.
