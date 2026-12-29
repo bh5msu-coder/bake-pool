@@ -1,6 +1,6 @@
 import "server-only";
 // Assembles the League page: THE POOL's sheet + this app's own week data (for games graded / remaining).
-import { LEAGUE_GID, parseChamp, parseElim, parseMoney, rankBy, seedFrom, simulate, weeklyField, type Champ } from "./league";
+import { LEAGUE_GID, parseChamp, parseElim, parseMoney, periodSize, rankBy, seedFrom, simulate, weeklyField, type Champ } from "./league";
 import { labelOf, type Season } from "./scoring";
 import { GAMES_PER_WEEK, parseCsv, parseSummaryTab, publicSheet, type Grid } from "./sheet";
 
@@ -37,7 +37,8 @@ export async function leagueView(season: Season) {
 
   // Graded so far: this app's results (the same games as THE POOL). Remaining: the rest of the season's slate.
   const gradedByLabel = new Map(season.weeks.map((w) => [labelOf(w), w.games.filter((g) => g.result).length]));
-  const sizeOf = (p: string) => perGames.get(toBakeLabel(p)) ?? season.weeks.find((w) => labelOf(w) === toBakeLabel(p))?.games.length ?? GAMES_PER_WEEK;
+  const loadedByLabel = new Map(season.weeks.map((w) => [labelOf(w), w.games.length]));
+  const sizeOf = (p: string) => periodSize(toBakeLabel(p), loadedByLabel.get(toBakeLabel(p)) ?? 0, perGames.get(toBakeLabel(p)), GAMES_PER_WEEK);
   const totalGames = champ.periods.reduce((s, p) => s + sizeOf(p), 0);
   const gradedGames = champ.periods.reduce((s, p) => s + (gradedByLabel.get(toBakeLabel(p)) ?? 0), 0);
   const remainingGames = Math.max(0, totalGames - gradedGames);

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { parseChamp, parseElim, parseMoney, rankBy, seedFrom, simulate, weeklyField } from "./league";
+import { parseChamp, parseElim, parseMoney, periodSize, rankBy, seedFrom, simulate, span, weeklyField } from "./league";
 import { parseCsv } from "./sheet";
 
 const tab = (t: string) => parseCsv(readFileSync(path.join(__dirname, "../fixtures/league", `${t}.csv`), "utf8"));
@@ -63,5 +63,33 @@ describe("Monte Carlo", () => {
   it("seeds stably from the standings", () => {
     expect(seedFrom(entries)).toBe(seedFrom([...entries]));
     expect(seedFrom(entries)).not.toBe(seedFrom([{ ...entries[0], wins: 101 }, ...entries.slice(1)]));
+  });
+});
+
+describe("periodSize", () => {
+  it("uses the loaded slate over the Summary row block", () => {
+    expect(periodSize("Week 13", 24, 30, 30)).toBe(24);
+    expect(periodSize("Week 14", 16, 23, 30)).toBe(16);
+    expect(periodSize("Week 15", 16, 17, 30)).toBe(16);
+  });
+  it("falls back to the block, then the default, for a slate not loaded yet", () => {
+    expect(periodSize("Week 17", 0, 16, 30)).toBe(16);
+    expect(periodSize("Week 17", 0, undefined, 30)).toBe(30);
+  });
+  it("keeps the full block for periods filled a round at a time", () => {
+    expect(periodSize("CFP", 8, 11, 30)).toBe(11);
+    expect(periodSize("Playoffs", 6, 13, 30)).toBe(13);
+    expect(periodSize("CFP", 11, undefined, 30)).toBe(11);
+  });
+});
+
+describe("span", () => {
+  it("measures width as a share of the scale, not from zero", () => {
+    expect(span(9, 19, 4, 24)).toEqual({ left: 25, width: 50 });
+    expect(span(14, 16, 4, 24)).toEqual({ left: 50, width: 10 });
+  });
+  it("clamps both ends to the scale", () => {
+    expect(span(0, 30, 4, 24)).toEqual({ left: 0, width: 100 });
+    expect(span(1, 3, 4, 24)).toEqual({ left: 0, width: 0 });
   });
 });

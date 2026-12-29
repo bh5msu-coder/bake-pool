@@ -6,6 +6,7 @@ import { Header, Skeleton } from "./ui";
 import { IconArrowDown, IconArrowUp } from "./icons";
 import { useApp, useSub } from "./store";
 import { usd } from "@/lib/format";
+import { span } from "@/lib/league";
 
 type Sub = "overview" | "board" | "money";
 type Row = LeagueView["rows"][number];
@@ -139,13 +140,14 @@ function Overview({ data, us }: { data: LeagueView; us?: Row }) {
       <div className="legend"><span className="q" style={{ color: "var(--faint)" }}>Scale {lo}–{hi} wins</span><span><i className="key sq" style={{ "--c": "var(--rule)" } as CSSProperties} />Worst to best</span><span><i className="key sq" style={{ "--c": "var(--axis)" } as CSSProperties} />Middle half</span><span><i className="key sq" style={{ "--c": "var(--ink)", borderRadius: 6 } as CSSProperties} />{data.entry}</span></div>
       <div className="finishes">
         {data.weeks.map((w) => {
-          const x = (v: number) => `${Math.max(0, Math.min(100, ((v - lo) / (hi - lo)) * 100))}%`;
+          const bar = (a: number, b: number) => { const s = span(a, b, lo, hi); return { left: `${s.left}%`, width: `${s.width}%` }; };
+          const x = (v: number) => bar(v, v).left;
           return (
             <div className="fw" key={w.period}>
               <span className="fl">{w.label}{!w.complete && <span className="sub">in progress</span>}</span>
               <span className="ft" title={`${w.label}: worst ${w.field.min}, middle ${w.field.median}, best ${w.field.max}${w.us !== null ? `; ${data.entry} ${w.us}` : ""}`}>
-                <i className="range" style={{ left: x(w.field.min), width: `calc(${x(w.field.max - w.field.min)})` }} />
-                <i className="iqr" style={{ left: x(w.field.p25), width: `calc(${x(w.field.p75 - w.field.p25)})` }} />
+                <i className="range" style={bar(w.field.min, w.field.max)} />
+                <i className="iqr" style={bar(w.field.p25, w.field.p75)} />
                 <i className="med" style={{ left: x(w.field.median) }} />
                 {w.us !== null && <i className="us" style={{ left: x(w.us) }} />}
               </span>
