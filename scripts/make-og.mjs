@@ -9,7 +9,8 @@ const over = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" h
     <stop offset="0" stop-color="#0e1114" stop-opacity=".35"/><stop offset=".6" stop-color="#0e1114" stop-opacity=".9"/><stop offset="1" stop-color="#0e1114"/>
   </linearGradient></defs>
   <rect width="${W}" height="${H}" fill="url(#g)"/>
-  <text x="96" y="372" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="800" font-size="148" letter-spacing="-3" fill="#eef1f3">BAKE <tspan fill="#4fd1a1">Pool</tspan></text>
+  <text x="96" y="372" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="800" font-size="148" letter-spacing="-3" fill="#eef1f3">BAKE Pool</text>
+  <rect x="100" y="196" width="120" height="12" rx="6" fill="#34c25a"/>
   <text x="100" y="446" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="400" font-size="40" fill="#98a2ab">Weekly picks, standings and eliminator</text>
 </svg>`);
 await sharp(water).composite([{ input: over }]).png({ compressionLevel: 9 }).toFile("public/og.png");
