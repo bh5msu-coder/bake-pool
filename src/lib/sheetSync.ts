@@ -1,29 +1,49 @@
 import "server-only";
-// Runs the two-way picks sync for the open week: reads the Picks tab, applies the plan to Supabase and the sheet,
-// and remembers what was synced. Does nothing once the week has locked (the 2:35 write-back takes over).
+// Runs the two-way picks sync for every open week: reads the Picks tab, applies the plan to Supabase and the sheet,
+// and remembers what was synced. Does nothing for a week once it has locked (the 2:35 write-back takes over).
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { loadSeason } from "./data";
-import { sheetsClient } from "./google";
+import { sheetsClient, type SheetsClient } from "./google";
 import { planSync, syncKey, type SyncMode } from "./pickSync";
-import { isOpen, labelOf } from "./scoring";
-import { parseSummaryTab } from "./sheet";
+import { isOpen, labelOf, type Week } from "./scoring";
+import { parseSummaryTab, type Grid, type Period } from "./sheet";
 import { planCalls } from "./sheetWrite";
 
 export interface SyncResult { week: string | null; toApp: number; toSheet: number; skipped: string[]; message: string }
 
+/** Every week still open that has games: two slates can be on the clock at once (a CFP round and an NFL week). */
+export const openWeeks = (weeks: Week[], now = Date.now()) => weeks.filter((w) => w.id && w.deadline && isOpen(w, now) && w.games.length > 0);
+
 export async function syncOpenWeek(sb: SupabaseClient, sheetId: string, mode: SyncMode = "auto"): Promise<SyncResult> {
   const season = await loadSeason(sb);
-  const week = season.weeks.find((w) => w.deadline && isOpen(w) && w.games.length > 0);
-  if (!week?.id) return { week: null, toApp: 0, toSheet: 0, skipped: [], message: "No open week to sync." };
+  const open = openWeeks(season.weeks);
+  if (!open.length) return { week: null, toApp: 0, toSheet: 0, skipped: [], message: "No open week to sync." };
 
   const client = await sheetsClient(sheetId);
-  const [summary, picksTab, { data: baseRows, error }, { data: lockRows }] = await Promise.all([
-    client.read("Summary"), client.read("Picks"),
+  const [summary, picksTab] = await Promise.all([client.read("Summary"), client.read("Picks")]);
+  const periods = parseSummaryTab(summary).periods;
+  const total: SyncResult = { week: open.map(labelOf).join(" + "), toApp: 0, toSheet: 0, skipped: [], message: "" };
+  const notes: string[] = [];
+  for (const week of open) {
+    // One slate's trouble (no row range yet, say) never stops the other's sync.
+    try {
+      const r = await syncWeek(sb, client, picksTab, periods, week, mode);
+      total.toApp += r.toApp; total.toSheet += r.toSheet; total.skipped.push(...r.skipped); notes.push(r.message);
+    } catch (e) {
+      if (open.length === 1) throw e;
+      notes.push(`${labelOf(week)}: ${(e as Error).message}`);
+    }
+  }
+  return { ...total, message: notes.join(" ") };
+}
+
+async function syncWeek(sb: SupabaseClient, client: SheetsClient, picksTab: Grid, periods: Period[], week: Week, mode: SyncMode): Promise<SyncResult> {
+  const [{ data: baseRows, error }, { data: lockRows }] = await Promise.all([
     sb.from("pick_sync").select("game_id,player_id,team").in("game_id", week.games.map((g) => g.id!)),
-    sb.from("pick_locks").select("player_id").eq("week_id", week.id),
+    sb.from("pick_locks").select("player_id").eq("week_id", week.id!),
   ]);
   if (error) throw new Error(error.message);
-  const period = parseSummaryTab(summary).periods.find((p) => p.label === labelOf(week));
+  const period = periods.find((p) => p.label === labelOf(week));
   if (!period?.start) throw new Error(`The Summary tab has no row range for ${labelOf(week)}.`);
 
   const base = new Map((baseRows ?? []).map((r) => [syncKey(r.game_id, r.player_id), r.team as string | null]));

@@ -23,6 +23,8 @@ export function planSync(picksTab: Grid, period: Period, week: Week, base: Map<s
   for (const g of week.games) {
     const row = rows.get(g.num);
     if (!row || !g.id) { plan.unmatched++; continue; }
+    // A graded game is history (an earlier round of a slate that's open again): its picks no longer move either way.
+    if (g.result) continue;
     for (const p of PICKERS) {
       const app = g.picks[p] ?? null;
       const raw = cell(picksTab, row, COLIDX[p]);

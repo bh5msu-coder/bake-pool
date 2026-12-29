@@ -23,6 +23,8 @@ export interface SlotPlan {
   /** A new lock time, when the app's differs from the Schedule tab's Due time for the slate (or round) on the clock. */
   deadline?: string;
   sheet: GamesPlan | null;
+  /** The round on the clock isn't on the pool sheet's tab yet (it lists only games that are already final). */
+  notPosted?: boolean;
 }
 
 const key = (g: { away: string; home: string }) => `${g.away}|${g.home}`;
@@ -52,9 +54,12 @@ export function planSlot(a: {
   const have = new Map(existing.map((g) => [key(g), g]));
   const onSheet = new Set(source.map(key));
   const extra = existing.filter((g) => !onSheet.has(key(g)));
-  const gone = extra.filter((g) => !g.picks && !g.result);
+  // A tab that lists only games already final is a finished round: it says nothing about the round on the clock, so
+  // games loaded by hand for that round are never treated as wrong.
+  const notPosted = source.every((g) => have.get(key(g))?.result);
+  const gone = notPosted ? [] : extra.filter((g) => !g.picks && !g.result);
   const remove = gone.map((g) => ({ id: g.id, num: g.num, game: name(g) }));
-  const kept = extra.filter((g) => g.picks || g.result).map(name);
+  const kept = extra.filter((g) => !gone.includes(g)).map(name);
   const stay = existing.filter((g) => !gone.includes(g));
   const fresh = source.filter((g) => !have.has(key(g)));
   // A slate rebuilt from nothing takes the pool sheet's order; games added later (a new round) go after the rest.
@@ -69,17 +74,18 @@ export function planSlot(a: {
   const deadline = !week.deadline || Date.parse(week.deadline) !== slot.due ? new Date(slot.due).toISOString() : undefined;
   const sheet = a.picksTab && a.period ? planGames(a.picksTab, a.period, source) : null;
 
-  const plan: SlotPlan = { ...base, status: "ok", insert, update, remove, kept, deadline, sheet };
+  const plan: SlotPlan = { ...base, status: "ok", insert, update, remove, kept, deadline, sheet, notPosted };
   const bits = [
+    notPosted && `the ${slot.tab} tab still lists only finished games, so this round isn't posted there yet (the app has ${existing.filter((g) => !g.result).length} of ${slot.games} games to pick)`,
     insert.length && `${insert.length} game${insert.length > 1 ? "s" : ""} to add`,
     update.length && `${update.length} line${update.length > 1 ? "s" : ""} moved`,
     remove.length && `${remove.length} wrong game${remove.length > 1 ? "s" : ""} to remove`,
-    kept.length && `${kept.length} not on the pool sheet but already picked or graded (left alone)`,
+    !notPosted && kept.length && `${kept.length} not on the pool sheet but already picked or graded (left alone)`,
     deadline && "lock time set from the Schedule tab",
     sheet?.problem && `entry sheet not filled: ${sheet.problem}`,
     sheet?.writes.length && `${sheet.writes.length} entry-sheet row${sheet.writes.length > 1 ? "s" : ""} to fill`,
     sheet?.unmatched.length && `${sheet.unmatched.length} game${sheet.unmatched.length > 1 ? "s" : ""} with no free row on the entry sheet`,
-    sheet?.stale.length && `${sheet.stale.length} entry-sheet row${sheet.stale.length > 1 ? "s" : ""} holding a game the slate no longer has`,
+    !notPosted && sheet?.stale.length && `${sheet.stale.length} entry-sheet row${sheet.stale.length > 1 ? "s" : ""} holding a game the slate no longer has`,
   ].filter(Boolean);
   return { ...plan, message: `${what}: ${bits.length ? bits.join(", ") : `${source.length} games, already in step`}.` };
 }
