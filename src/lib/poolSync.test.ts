@@ -61,6 +61,18 @@ describe("planning one slate", () => {
     expect(p.message).toContain("CFP (Quarter Finals)");
   });
 
+  it("leaves a hand-loaded round alone while the tab still shows only the finished round", () => {
+    const qf = Date.parse("2026-12-29T13:00:00Z");
+    const round2 = openSlots(parseSchedule(tab("Schedule")), qf).find((s) => s.label === "CFP")!;
+    const played = app(cfp, 33, 5).map((g) => ({ ...g, result: g.home }));
+    const loaded: AppGame = { id: 3399, week_id: 33, num: 5, away: "Ohio State", home: "Oregon", fav: "Oregon", spread: 2.5, line: "ORE -2.5", result: null, picks: 0 };
+    const p = planSlot({ slot: round2, source: cfp, week: { id: 33, label: "CFP", deadline: "2026-12-30T20:00:00Z" }, existing: [...played, loaded], others: [], now: qf });
+    expect(p.remove).toEqual([]); // nobody has picked it yet, and it still stays
+    expect(p.notPosted).toBe(true);
+    expect(hasChanges([p])).toBe(false);
+    expect(p.message).toContain("isn't posted there yet (the app has 1 of 4 games to pick)");
+  });
+
   it("updates a moved line, but not on a graded game", () => {
     const moved = week15.map((g, i) => (i < 2 ? { ...g, spread: 7.5, line: `${g.line.split(" ")[0]} -7.5` } : g));
     const existing = app(week15, 28, 4).map((g, i) => (i === 1 ? { ...g, result: g.home } : g));

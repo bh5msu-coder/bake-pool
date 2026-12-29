@@ -21,6 +21,14 @@ const withCell = (g: Grid, row: number, col: number, v: string) => g.map((r, i) 
 const G1 = 169, BRAD = 6; // Week 6 game 1 row, Brad's column (G)
 
 describe("two-way picks sync", () => {
+  it("never moves a pick on a graded game, in either direction", () => {
+    const w = week((g) => g.picks);
+    w.games[0] = { ...w.games[0], result: w.games[0].home, picks: { ...w.games[0].picks, brad: w.games[0].home } };
+    const sheet = withCell(picksTab, G1, BRAD, w.games[0].away);
+    const plan = planSync(sheet, periods[5], w, new Map(), new Set(), "auto");
+    expect(plan.toApp).toEqual([]);
+    expect(plan.toSheet).toEqual([]);
+  });
   it("does nothing when both sides already agree", () => {
     const plan = planSync(picksTab, periods[5], week((g) => g.picks), new Map(), new Set(), "auto");
     expect(plan.toApp).toEqual([]);

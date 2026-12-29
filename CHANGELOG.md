@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.28.2 — 2026-12-29 · Two slates open at once, and later playoff rounds
+- **Picks sync covers every open slate.** The sheet and the app used to trade picks for one open week only, the
+  first on the schedule. With a CFP round and an NFL week both open, the later one stopped syncing until its lock.
+- **Finished games stay put.** When a slate reopens for a new round, picks on its graded games no longer move
+  between the sheet and the app.
+- **A round loaded by hand is safe from the morning check.** If the pool sheet's tab still lists only the finished
+  round, the check says the new round isn't posted there yet and removes nothing.
+
 ## 0.28.1 — 2026-12-28 · Icon, splash and share pictures in the new colours
 - **App icon, favicon and iPhone splash screens:** graphite tile, chalk BAKE, green bar. The old bright blue is gone.
   A phone that already has the app on its home screen keeps the old icon until the app is removed and added again.
