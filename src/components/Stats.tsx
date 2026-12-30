@@ -13,7 +13,7 @@ import {
 import { ChartCard, Heatmap, HeatTable, LineChart, WinBars } from "./charts";
 import { ExploreView } from "./Explore";
 import { useApp, useSub } from "./store";
-import { Header, Skeleton, useHop } from "./ui";
+import { Header, Skeleton, TableWrap, useHop } from "./ui";
 
 type Sub = "overview" | "splits" | "teams" | "fun" | "games";
 type Lg = "all" | "NFL" | "NCAA";
@@ -183,7 +183,7 @@ function Overview({ games, who, scope }: P) {
         <div><h3>Over .500</h3><p>{unitSub} · {scope}</p></div>
         <UnitToggle unit={unit} setUnit={setUnit} />
       </div>
-      <div className="tablewrap" tabIndex={0} role="region" aria-label="Over .500 table">
+      <TableWrap label="Over .500 table">
         <table className="grid o5">
           <thead><tr><th>Picker</th>{o5.cols.map((c) => <th key={c}>{c}</th>)}</tr></thead>
           <tbody>{o5.rows.map((r) => (
@@ -197,7 +197,7 @@ function Overview({ games, who, scope }: P) {
             </tr>
           ))}</tbody>
         </table>
-      </div>
+      </TableWrap>
     </div>
 
     <ChartCard className="s12" title="Season by season" sub="Win % each season · tap a cell for the record"
@@ -272,7 +272,8 @@ function ShareBars({ title, items, rate, rateLabel }: { title: string; items: { 
             <span className="v">{Math.round(it.v * 100)}%</span>
           </div>
         ))}
-        <div className="b" aria-hidden style={{ minHeight: 0 }}><span /><span style={{ position: "relative", fontSize: "var(--t-meta)", color: "var(--faint)" }}><span style={{ position: "absolute", left: `${rate * 100}%`, transform: "translateX(-50%)", whiteSpace: "nowrap" }}>{rateLabel}</span></span><span /></div>
+        {/* The label sits under its marker, and stops at the track's edge so it never reaches past the card. */}
+        <div className="b axis" aria-hidden><span /><span className="ticks"><span style={{ left: `clamp(${rateLabel.length / 4}em, ${rate * 100}%, calc(100% - ${rateLabel.length / 4}em))`, transform: "translateX(-50%)", whiteSpace: "nowrap" }}>{rateLabel}</span></span><span /></div>
       </div>
     </div>
   );
@@ -371,7 +372,7 @@ function Fun({ games, who, scope }: P) {
 
     <div className="chart-card s6">
       <div className="chart-head"><div><h3>Streaks</h3><p>Covers or misses in a row, game by game</p></div></div>
-      <div className="tablewrap" tabIndex={0} role="region" aria-label="Table"><table className="grid">
+      <TableWrap label="Table"><table className="grid">
         <thead><tr><th>Picker</th><th>Hottest</th><th>Coldest</th><th>Now</th></tr></thead>
         <tbody>{st.map((x) => (
           <tr key={x.id}>
@@ -381,7 +382,7 @@ function Fun({ games, who, scope }: P) {
             <td className={x.s.current?.kind === "W" ? "pos" : "neg"}>{x.s.current ? `${x.s.current.len}${x.s.current.kind}` : "—"}</td>
           </tr>
         ))}</tbody>
-      </table></div>
+      </table></TableWrap>
     </div>
 
     {cons.n > 0 && (<>

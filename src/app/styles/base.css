@@ -17,6 +17,9 @@ button, a, select, summary, label { touch-action: manipulation; }
 }
 b, strong { font-weight: 600; }
 small { font-size: var(--t-meta); }
+/* Headings break into even lines, and a paragraph never leaves one word alone on its last line. */
+h1, h2, h3, h4, .eyebrow { text-wrap: balance; }
+p, li { text-wrap: pretty; }
 :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
 
 /* Numbers line up in columns everywhere. */

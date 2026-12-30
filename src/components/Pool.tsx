@@ -8,7 +8,7 @@ import {
 } from "@/lib/scoring";
 import { ChartCard, DiffHeatmap, DiffTable, Heatmap, HeatTable, LineChart, WinBars } from "./charts";
 import { IconChevronRight } from "./icons";
-import { Header, useHop } from "./ui";
+import { Header, TableWrap, useHop } from "./ui";
 import { emptyFilter, useApp, useSub, type ExploreFilter } from "./store";
 import { usd } from "@/lib/format";
 
@@ -192,7 +192,7 @@ function MoneyAndWeeks() {
         <div><span>Won</span><b className="pos">{usd(m.won)}</b></div>
         <div><span>Group net</span><b className={m.net < 0 ? "neg" : "pos"}>{usd(m.net)}</b></div>
       </div>
-      <div className="tablewrap" tabIndex={0} role="region" aria-label="Records table">
+      <TableWrap label="Records table">
         <table className="grid">
           <thead><tr><th>Week</th>{ps.map((p) => <th key={p.id}><span className="row" style={{ gap: 5, justifyContent: "center" }}><i className="dot" style={cvar(p.id)} />{p.name}</span></th>)}<th>$</th></tr></thead>
           <tbody>
@@ -209,7 +209,7 @@ function MoneyAndWeeks() {
             })}
           </tbody>
         </table>
-      </div>
+      </TableWrap>
       <p className="hint">{usd(season.seasonFee)} season entry{m.buybacks ? ` + ${usd(m.buybacks)} eliminator buy-back` : ""}{m.other ? ` ${m.other < 0 ? "+" : "−"} ${usd(Math.abs(m.other))} other` : ""}, split four ways.</p>
     </div>
   );
