@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.28.4 — 2026-12-30 · Nothing scrolls sideways
+- **No table, heatmap or row of buttons scrolls sideways any more, on any screen size.** Thirteen places did on a
+  phone. A table that is too wide for its card is now a list: each row is a block, with every value under its
+  column's name. A heatmap with more columns than fit is split into blocks, one under the other.
+- **League leaderboard on a phone** shows rank, entry, wins, the rank change and one more column you pick from
+  "Also show" (any week, Back, Won or Money %). Tapping a heading still sorts. On a wide screen every column fits.
+- **Rows of filter buttons wrap** onto a second line instead of sliding. The week board on a phone shortens team
+  names instead of growing wider than its card.
+- **Chart cards on a phone:** the description runs the full width under the title, and each bar gets the full
+  width under its label.
+- **Tap targets:** filter pills, the Chart / Table switch and the leaderboard's sort headings all reach 44px.
+- **Type:** secondary text is 14px, the size the design profile lists (it was 15px). Headings break into even
+  lines, and long descriptions stop at about 70 characters.
+
 ## 0.28.3 — 2026-12-29 · Weekly finishes: finished weeks, and bars the right length
 - **Weeks 13, 14 and 15 no longer say "in progress".** The page counted the rows set aside for a week on the
   sheet (30, 23 and 17) instead of the games actually played (24, 16 and 16), so those weeks could never finish.

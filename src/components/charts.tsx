@@ -5,7 +5,7 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { colorOf, cvar } from "@/lib/players";
 import { fmtPct, fmtRec, type Rec } from "@/lib/scoring";
-import { useHop } from "./ui";
+import { TableWrap, useHop } from "./ui";
 
 function useSize<T extends HTMLElement>() {
   const ref = useRef<T>(null);
@@ -39,7 +39,7 @@ export function ChartCard({ title, sub, legend, table, extra, children, classNam
           <button aria-pressed={view === "table"} onClick={() => setView("table")}>Table</button>
         </div>
       </div>
-      {view === "chart" ? (<>{legend}{children}</>) : <div className="tablewrap" tabIndex={0} role="region" aria-label="Table">{table}</div>}
+      {view === "chart" ? (<>{legend}{children}</>) : <TableWrap label={`${title} table`}>{table}</TableWrap>}
     </figure>
   );
 }
@@ -162,23 +162,47 @@ function heatStyle(p: number | null): CSSProperties {
   return { background: `color-mix(in oklab, ${pole} ${amt}%, var(--div-mid))`, color: Math.abs(t) > 0.8 ? "var(--heat-on-high)" : Math.abs(t) > 0.55 ? "var(--heat-on-mid)" : "var(--ink)" };
 }
 
+/** Splits a heat grid's columns into blocks that each fit the card, so a wide grid stacks under itself instead of
+ *  scrolling sideways. A column is never narrower than a thumb (44px) or than the longest word in its heading. */
+function heatBlocks(labels: string[], width: number, rowHead: number, minCol: number) {
+  const narrow = width > 0 && width < 520;
+  const head = narrow ? Math.min(rowHead, 104) : rowHead;
+  // A cell that holds two records needs its full width; a single figure only needs the thumb.
+  const base = narrow && minCol <= 64 ? 44 : minCol;
+  const need = labels.map((l) => Math.max(base, Math.ceil(Math.max(...l.split(" ").map((x) => x.length)) * 6.8) + 4));
+  const fits = (from: number, to: number) => head + need.slice(from, to).reduce((a, b) => a + b + 2, 0) <= width;
+  const all: [number, number][] = [[0, labels.length]];
+  if (!width || fits(0, labels.length)) return { head, need, blocks: all, narrow };
+  // Fill each block as far as it goes, then even the blocks out if the even split also fits.
+  const greedy: [number, number][] = [];
+  for (let i = 0; i < labels.length;) { let j = i + 1; while (j < labels.length && fits(i, j + 1)) j++; greedy.push([i, j]); i = j; }
+  const size = Math.ceil(labels.length / greedy.length);
+  const even: [number, number][] = greedy.map((_, b) => [b * size, Math.min(labels.length, (b + 1) * size)]);
+  const ok = even.every(([a, b]) => b > a && fits(a, b));
+  return { head, need, blocks: ok ? even : greedy, narrow };
+}
+const heatCols = (head: number, need: number[], a: number, b: number) => `${head}px ${need.slice(a, b).map((n) => `minmax(${n}px, 1fr)`).join(" ")}`;
+
 /** `thinBelow`: cells with fewer decided games than this are hatched as a small sample (0 = off). */
 export function Heatmap({ cols, rows, rowHead = 92, minCol = 52, thinBelow = 0 }: { cols: string[]; rows: HeatRow[]; rowHead?: number; minCol?: number; thinBelow?: number }) {
   const [tip, setTip] = useState<{ x: number; y: number; text: string } | null>(null);
-  const box = useRef<HTMLDivElement>(null);
+  const [box, width] = useSize<HTMLDivElement>();
   useEffect(() => { if (!tip) return; const t = setTimeout(() => setTip(null), 4000); return () => clearTimeout(t); }, [tip]);
   const show = (e: React.SyntheticEvent<HTMLElement>, text: string) => {
     const b = box.current!.getBoundingClientRect(), r = e.currentTarget.getBoundingClientRect();
     setTip({ x: r.left - b.left + r.width / 2, y: r.top - b.top, text });
   };
+  const { head, need, blocks, narrow } = heatBlocks(cols, width, rowHead, minCol);
   return (
     <div className="viz" ref={box} onPointerLeave={() => setTip(null)}>
-      <div className="tablewrap" tabIndex={0} role="region" aria-label="Table">
-        <div className="heat" style={{ gridTemplateColumns: `${rowHead}px repeat(${cols.length}, minmax(${minCol}px, 1fr))`, minWidth: rowHead + cols.length * (minCol + 2) }}>
-          <span />
-          {cols.map((c) => <span key={c} className="hd">{c}</span>)}
-          {rows.map((r) => (<RowCells key={r.id} r={r} cols={cols} show={show} thinBelow={thinBelow} />))}
-        </div>
+      <div className={`heat-blocks${narrow ? " narrow" : ""}`}>
+        {blocks.map(([a, b]) => (
+          <div key={a} className="heat" style={{ gridTemplateColumns: heatCols(head, need, a, b) }}>
+            <span />
+            {cols.slice(a, b).map((c) => <span key={c} className="hd">{c}</span>)}
+            {rows.map((r) => (<RowCells key={r.id} r={r} cols={cols} from={a} to={b} show={show} thinBelow={thinBelow} />))}
+          </div>
+        ))}
       </div>
       <div className="scale" aria-hidden><span>25%</span><i /><span>75%</span><span className="note">win rate · red = hot · blue = cold · grey = 50%{thinBelow ? ` · hatched = under ${thinBelow} games` : ""}</span></div>
       {tip && <div className="tip" style={{ left: tip.x, top: tip.y }}>{tip.text}</div>}
@@ -186,10 +210,11 @@ export function Heatmap({ cols, rows, rowHead = 92, minCol = 52, thinBelow = 0 }
   );
 }
 
-function RowCells({ r, cols, show, thinBelow }: { r: HeatRow; cols: string[]; show(e: React.SyntheticEvent<HTMLElement>, t: string): void; thinBelow: number }) {
+function RowCells({ r, cols, from, to, show, thinBelow }: { r: HeatRow; cols: string[]; from: number; to: number; show(e: React.SyntheticEvent<HTMLElement>, t: string): void; thinBelow: number }) {
   return (<>
     <span className="rh"><i className="dot" style={cvar(r.id)} />{r.name}</span>
-    {r.cells.map((c, i) => {
+    {r.cells.slice(from, to).map((c, k) => {
+      const i = from + k;
       const text = `${r.name} · ${cols[i]}: ${c.rec ? `${fmtRec(c.rec)} (${fmtPct(c.rec)})` : "—"}`;
       const thin = !!c.rec && c.rec.w + c.rec.l < thinBelow;
       return c.pct === null ? (
@@ -226,32 +251,36 @@ export function DiffHeatmap({ who, cols, rows, rowHead = 128, minCol = 60, mode 
 }) {
   if (mode === "rec") minCol = Math.max(minCol, 78);
   const [tip, setTip] = useState<{ x: number; y: number; text: string } | null>(null);
-  const box = useRef<HTMLDivElement>(null);
+  const [box, width] = useSize<HTMLDivElement>();
   useEffect(() => { if (!tip) return; const t = setTimeout(() => setTip(null), 4000); return () => clearTimeout(t); }, [tip]);
   const show = (e: React.SyntheticEvent<HTMLElement>, text: string) => {
     const b = box.current!.getBoundingClientRect(), r = e.currentTarget.getBoundingClientRect();
     setTip({ x: r.left - b.left + r.width / 2, y: r.top - b.top, text });
   };
+  const { head, need, blocks, narrow } = heatBlocks(cols.map((c) => `vs ${c}`), width, rowHead, minCol);
   return (
     <div className="viz" ref={box} onPointerLeave={() => setTip(null)}>
-      <div className="tablewrap" tabIndex={0} role="region" aria-label="Table">
-        <div className="heat" style={{ gridTemplateColumns: `${rowHead}px repeat(${cols.length}, minmax(${minCol}px, 1fr))`, minWidth: rowHead + cols.length * (minCol + 2) }}>
-          <span />
-          {cols.map((c) => <span key={c} className="hd">vs {c}</span>)}
-          {rows.map((r) => (<Fragment key={r.id}>
-            <span className="rh">{r.name}</span>
-            {r.cells.map((c, i) => {
-              const text = `${r.name}: ${who} ${fmtRec(c.a)} (${fmtPct(c.a)}) · ${cols[i]} ${fmtRec(c.b)} (${fmtPct(c.b)})`
-                + (c.diff === null ? "" : ` · ${signed(c.diff)} pts`);
-              return c.diff === null ? <span key={i} className="hc empty" aria-label={text}>—</span> : (
-                <button key={i} className={`hc${mode === "rec" ? " rec2" : ""}`} style={diffStyle(c.diff)} aria-label={text}
-                  onPointerEnter={(e) => show(e, text)} onFocus={(e) => show(e, text)} onClick={(e) => show(e, text)}>
-                  {mode === "rec" ? <><b>{fmtRec(c.a)}</b><small>vs {fmtRec(c.b)}</small></> : signed(c.diff)}
-                </button>
-              );
-            })}
-          </Fragment>))}
-        </div>
+      <div className={`heat-blocks${narrow ? " narrow" : ""}`}>
+        {blocks.map(([from, to]) => (
+          <div key={from} className="heat" style={{ gridTemplateColumns: heatCols(head, need, from, to) }}>
+            <span />
+            {cols.slice(from, to).map((c) => <span key={c} className="hd">vs {c}</span>)}
+            {rows.map((r) => (<Fragment key={r.id}>
+              <span className="rh">{r.name}</span>
+              {r.cells.slice(from, to).map((c, k) => {
+                const i = from + k;
+                const text = `${r.name}: ${who} ${fmtRec(c.a)} (${fmtPct(c.a)}) · ${cols[i]} ${fmtRec(c.b)} (${fmtPct(c.b)})`
+                  + (c.diff === null ? "" : ` · ${signed(c.diff)} pts`);
+                return c.diff === null ? <span key={i} className="hc empty" aria-label={text}>—</span> : (
+                  <button key={i} className={`hc${mode === "rec" ? " rec2" : ""}`} style={diffStyle(c.diff)} aria-label={text}
+                    onPointerEnter={(e) => show(e, text)} onFocus={(e) => show(e, text)} onClick={(e) => show(e, text)}>
+                    {mode === "rec" ? <><b>{fmtRec(c.a)}</b><small>vs {fmtRec(c.b)}</small></> : signed(c.diff)}
+                  </button>
+                );
+              })}
+            </Fragment>))}
+          </div>
+        ))}
       </div>
       <div className="scale" aria-hidden><span>−15</span><i /><span>+15</span><span className="note">{mode === "rec" ? "colour = win-% gap" : "win-% points"} · red = {who} better · blue = worse · grey = even</span></div>
       {tip && <div className="tip" style={{ left: tip.x, top: tip.y }}>{tip.text}</div>}
@@ -311,7 +340,7 @@ export function WinBars({ items, mark, diverge }: {
         <span /><span className="ticks">
           {diverge && !mark && <span style={{ left: 0 }}>{Math.round((0.5 - diverge) * 100)}%</span>}
           <span className={mark ? "before" : "centre"}>.500</span>
-          {mark && <span className="after" style={{ left: `${pos(mark.at)}%` }}>{mark.label}</span>}
+          {mark && <span className="after" style={{ left: `min(${pos(mark.at)}%, calc(100% - ${mark.label.length + 2}ch))` }}>{mark.label}</span>}
           {diverge && !mark && <span style={{ right: 0 }}>{Math.round((0.5 + diverge) * 100)}%</span>}
         </span><span />
       </div>

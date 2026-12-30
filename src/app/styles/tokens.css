@@ -37,7 +37,7 @@
   --body: var(--font-body), system-ui, -apple-system, "Segoe UI", sans-serif;
   --display: var(--body);
   --mono: ui-monospace, "SF Mono", Menlo, monospace;
-  --t-meta: .8125rem; --t-sec: .9375rem; --t-body: 1rem; --t-h3: 1.125rem; --t-h2: 1.25rem; --t-h1: 1.5rem;
+  --t-meta: .8125rem; --t-sec: .875rem; --t-body: 1rem; --t-h3: 1.125rem; --t-h2: 1.25rem; --t-h1: 1.5rem;
   --t-d1: 1.75rem; --t-d2: 2.25rem; --t-d3: 2.5rem;
   --label: 500 var(--t-meta)/1.4 var(--body); --label-track: 0;
   --caps-track: 0;

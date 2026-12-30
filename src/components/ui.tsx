@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { colorOf } from "@/lib/players";
 import { IconChevronDown, IconChevronLeft, IconChevronRight, IconElim, IconLeague, IconPool, IconWeek, IconStats } from "./icons";
 import { useApp, type Tab } from "./store";
@@ -62,6 +62,55 @@ export function useHop<T extends HTMLElement>() {
     return () => { size.disconnect(); pick.disconnect(); };
   }, [el]);
   return ref;
+}
+
+/** True while the element's content is wider than the element. `attr` is the data attribute the caller renders
+ *  when this is true (it changes the layout so the content fits); it is lifted for the measurement, so the answer
+ *  is always about the full layout. Nothing on the site scrolls sideways: what is too wide changes shape instead. */
+export function useTooWide<T extends HTMLElement>(attr: string) {
+  const [el, ref] = useState<T | null>(null);
+  const [wide, setWide] = useState(false);
+  useLayoutEffect(() => {
+    if (!el) return;
+    let last = -1;
+    const measure = () => {
+      const had = el.hasAttribute(attr);
+      if (had) el.removeAttribute(attr);
+      const over = el.scrollWidth > el.clientWidth + 1;
+      if (had) el.setAttribute(attr, "");
+      setWide(over);
+    };
+    measure();
+    const size = new ResizeObserver(() => { if (el.clientWidth !== last) { last = el.clientWidth; measure(); } });
+    size.observe(el);
+    // Rows and columns arrive late (a filter, a new week), so measure again when the content changes.
+    const rows = new MutationObserver(measure);
+    rows.observe(el, { subtree: true, childList: true });
+    return () => { size.disconnect(); rows.disconnect(); };
+  }, [el, attr]);
+  return [ref, wide] as const;
+}
+
+/** A data table's frame. A table that fits is a table. One that is too wide for its card is shown as a list instead:
+ *  each row becomes a block, its first cell the heading and every other cell a labelled value. */
+export function TableWrap({ label, children }: { label: string; children: ReactNode }) {
+  const [ref, stack] = useTooWide<HTMLDivElement>("data-stack");
+  const box = useRef<HTMLDivElement | null>(null);
+  // Each value carries its column's name, and the roles a table loses when it stops being laid out as one.
+  useLayoutEffect(() => {
+    const t = box.current?.querySelector("table");
+    if (!t) return;
+    const heads = [...t.querySelectorAll("thead th")].map((h) => h.textContent?.trim() ?? "");
+    const role = (sel: string, r: string) => t.querySelectorAll(sel).forEach((n) => (stack ? n.setAttribute("role", r) : n.removeAttribute("role")));
+    if (stack) t.setAttribute("role", "table"); else t.removeAttribute("role");
+    role("thead, tbody", "rowgroup"); role("tr", "row"); role("thead th", "columnheader"); role("tbody td", "cell");
+    if (stack) t.querySelectorAll("tbody tr").forEach((tr) => [...tr.children].forEach((td, i) => td.setAttribute("data-th", heads[i] ?? "")));
+  });
+  return (
+    <div ref={(n) => { box.current = n; ref(n); }} className="tablewrap" data-stack={stack ? "" : undefined} role="region" aria-label={label}>
+      {children}
+    </div>
+  );
 }
 
 type SheetState = { sheet?: number } | null;

@@ -2,7 +2,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import type { LeagueView } from "@/lib/leagueData";
 import { ChartCard, LineChart } from "./charts";
-import { Header, Skeleton } from "./ui";
+import { Header, Skeleton, useTooWide } from "./ui";
 import { IconArrowDown, IconArrowUp } from "./icons";
 import { useApp, useSub } from "./store";
 import { usd } from "@/lib/format";
@@ -166,34 +166,50 @@ function Board({ data }: { data: LeagueView }) {
   const val = (r: Row, k: string): number =>
     k === "rank" ? r.rank : k === "total" ? r.total : k === "won" ? r.won : k === "money" ? r.odds.pMoney : k === "move" ? r.move : r.weekly[k] ?? -1;
   const rows = [...data.rows].sort((a, b) => (val(a, sort.key) - val(b, sort.key)) * sort.dir || a.rank - b.rank);
-  const th = (k: string, label: string, defDir: 1 | -1 = -1) => (
-    <th key={k} className="sortable" aria-sort={sort.key === k ? (sort.dir === 1 ? "ascending" : "descending") : undefined}>
+  const th = (k: string, label: string, defDir: 1 | -1 = -1, cls = "") => (
+    <th key={k} className={`sortable ${cls}`} aria-sort={sort.key === k ? (sort.dir === 1 ? "ascending" : "descending") : undefined}>
       <button className="sortbtn" onClick={() => setSort((s) => ({ key: k, dir: s.key === k ? (-s.dir as 1 | -1) : defDir }))}>
         {label}{sort.key === k && (sort.dir === 1 ? <IconArrowUp className="icon sm" /> : <IconArrowDown className="icon sm" />)}
       </button>
     </th>
   );
   const us = data.rows.find((r) => r.entry === data.entry);
+  // Too wide for its card (every phone, and a narrow desktop window): keep rank, entry, wins and the rank change,
+  // and show one more column of the reader's choice instead of scrolling sideways through all of them.
+  const [wrap, compact] = useTooWide<HTMLDivElement>("data-compact");
+  const extras: [string, string][] = [...periods.map((p): [string, string] => [p, periodShort(p)]), ["back", "Back"], ["won", "Won"], ["money", "Money %"]];
+  const [extra, setExtra] = useState<string>("");
+  const shown = extra || periods[periods.length - 1] || "money";
+  const opt = (k: string) => `opt${k === shown ? " on" : ""}`;
   const line = (r: Row, pinned = false) => (
     <tr key={(pinned ? "pin-" : "") + r.entry} className={r.entry === data.entry ? "us-row" : ""}>
       <td className="sticky-1">{rankText(r)}</td>
       <td className="sticky-2">{r.entry}</td>
       <td><b>{r.total}</b></td>
-      <td>{data.champ.leaderTotal - r.total || "—"}</td>
+      <td className={opt("back")}>{data.champ.leaderTotal - r.total || "—"}</td>
       <td className={r.move > 0 ? "pos" : r.move < 0 ? "neg" : ""}>{r.move > 0 ? <><IconArrowUp className="icon sm" aria-label="Up" />{r.move}</> : r.move < 0 ? <><IconArrowDown className="icon sm" aria-label="Down" />{-r.move}</> : "·"}</td>
-      {periods.map((p) => <td key={p}>{r.weekly[p] ?? "·"}</td>)}
-      <td>{r.won ? usd(r.won) : "·"}</td>
-      <td>{pct(r.odds.pMoney)}</td>
+      {periods.map((p) => <td key={p} className={opt(p)}>{r.weekly[p] ?? "·"}</td>)}
+      <td className={opt("won")}>{r.won ? usd(r.won) : "·"}</td>
+      <td className={opt("money")}>{pct(r.odds.pMoney)}</td>
     </tr>
   );
   return (
     <div className="chart-card s12">
-      <div className="chart-head"><div><h3>Championship leaderboard</h3><p>Tap a column to sort. {data.entry} is pinned at the top and highlighted.</p></div></div>
-      <div className="tablewrap" tabIndex={0} role="region" aria-label="Standings table">
+      <div className="chart-head">
+        <div><h3>Championship leaderboard</h3><p>Tap a column to sort. {data.entry} is pinned at the top and highlighted.</p></div>
+        {compact && (
+          <label className="colpick"><span>Also show</span>
+            <select className="btn sm" value={shown} onChange={(e) => setExtra(e.target.value)}>
+              {extras.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+            </select>
+          </label>
+        )}
+      </div>
+      <div ref={wrap} className="tablewrap" data-compact={compact ? "" : undefined} role="region" aria-label="Standings table">
         <table className="grid board">
           <thead><tr>
-            {th("rank", "Rank", 1)}<th className="sticky-2">Entry</th>{th("total", "Wins")}<th>Back</th>{th("move", "Δ")}
-            {periods.map((p) => th(p, periodShort(p)))}{th("won", "Won")}{th("money", "Money %")}
+            {th("rank", "Rank", 1)}<th className="sticky-2">Entry</th>{th("total", "Wins")}<th className={opt("back")}>Back</th>{th("move", "Δ")}
+            {periods.map((p) => th(p, periodShort(p), -1, opt(p)))}{th("won", "Won", -1, opt("won"))}{th("money", "Money %", -1, opt("money"))}
           </tr></thead>
           <tbody>
             {us && line(us, true)}
