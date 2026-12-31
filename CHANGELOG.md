@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.28.5 — 2026-12-31 · Scores for earlier CFP rounds
+- **Fixed: finished first-round CFP games showed the line instead of the score.** Scores were only looked up from the
+  day before the lock, and the CFP lock moves forward each round, so round one fell outside the search. CFP and
+  Playoff slates now look back five weeks. If two teams met twice in that span, the later game is used.
+
 ## 0.28.4 — 2026-12-30 · Nothing scrolls sideways
 - **No table, heatmap or row of buttons scrolls sideways any more, on any screen size.** Thirteen places did on a
   phone. A table that is too wide for its card is now a list: each row is a block, with every value under its

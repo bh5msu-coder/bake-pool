@@ -4,7 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { pushDue } from "./push";
 import type { FinalGame } from "./resultNotes";
 import { elimTeam, type Game } from "./scoring";
-import { elimOutcome, fetchScoreboard, liveFor, matchGame, slateDays, weekDays, type League, type LiveGame, type ScoreEvent } from "./scores";
+import { elimOutcome, fetchScoreboard, liveFor, matchGame, slateBack, slateDays, weekDays, type League, type LiveGame, type ScoreEvent } from "./scores";
 
 /** True for a scoreboard day (yyyymmdd) from three days ago through tomorrow: the only days whose scores can still change. */
 export const isRecentDay = (yyyymmdd: string, now: number) => {
@@ -19,7 +19,9 @@ export const isRecentDay = (yyyymmdd: string, now: number) => {
 async function eventsFor(games: Pick<Game, "league">[], deadline: string, revalidate: number, label?: string | null, now = Date.now()) {
   const leagues = [...new Set(games.map((g) => g.league))] as League[];
   const span = slateDays(label);
-  let days = weekDays(deadline, span);
+  // A slate played over several rounds moves its deadline forward each round: look back far enough for the first one.
+  const back = slateBack(label);
+  let days = weekDays(deadline, span + back - 1, back);
   if (span > 7 && revalidate === 0) days = days.filter((d) => isRecentDay(d, now));
   const fresh = (d: string) => (span > 7 && !isRecentDay(d, now) ? 3600 : revalidate);
   const lists = await Promise.all(leagues.flatMap((l) => days.map((d) => fetchScoreboard(l, d, fresh(d)).catch(() => [] as ScoreEvent[]))));
