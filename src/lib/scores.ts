@@ -93,12 +93,15 @@ export interface Matched { event: ScoreEvent; flipped: boolean }
 
 /** Finds the ESPN event for a pool game: both teams must match (either orientation, for neutral sites). */
 export function matchGame(g: Pick<Game, "away" | "home" | "league">, events: ScoreEvent[]): Matched | null {
+  // A long slate's window can reach back to an earlier meeting of the same two teams: the latest game is the slate's.
+  let best: Matched | null = null;
   for (const e of events) {
     if (e.league !== g.league) continue;
-    if (teamMatches(g.away, g.league, e.away) && teamMatches(g.home, g.league, e.home)) return { event: e, flipped: false };
-    if (teamMatches(g.away, g.league, e.home) && teamMatches(g.home, g.league, e.away)) return { event: e, flipped: true };
+    const flipped = teamMatches(g.away, g.league, e.home) && teamMatches(g.home, g.league, e.away);
+    if (!flipped && !(teamMatches(g.away, g.league, e.away) && teamMatches(g.home, g.league, e.home))) continue;
+    if (!best || e.date > best.event.date) best = { event: e, flipped };
   }
-  return null;
+  return best;
 }
 
 // ---------- against the spread ----------
@@ -142,10 +145,17 @@ export function liveFor(g: Game, m: Matched | null): LiveGame | null {
  */
 export const slateDays = (label?: string | null) => (!label || /^Week \d+$/.test(label) ? 7 : 42);
 
-/** The calendar days (Central time) to fetch for a slate: from the day before the deadline, for `days` days. */
-export function weekDays(deadlineIso: string, days = 7): string[] {
+/**
+ * How many days before its deadline a slate can already have games. A numbered week has none before the day ahead of
+ * its lock. A CFP or Playoff slate is one week whose lock moves forward each round, so by the final its first games
+ * are five weeks behind the lock. Bowl season has one lock, so it does not look back.
+ */
+export const slateBack = (label?: string | null) => (slateDays(label) > 7 && !/^Bowl/i.test(label ?? "") ? 35 : 1);
+
+/** The calendar days (Central time) to fetch for a slate: `days` days, starting `back` days before the deadline. */
+export function weekDays(deadlineIso: string, days = 7, back = 1): string[] {
   const out: string[] = [];
-  const start = Date.parse(deadlineIso) - 864e5;
+  const start = Date.parse(deadlineIso) - back * 864e5;
   for (let i = 0; i < days; i++) {
     const d = new Date(start + i * 864e5);
     const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);

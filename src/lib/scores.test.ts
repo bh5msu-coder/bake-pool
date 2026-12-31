@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import events from "@/fixtures/espn-week6.json";
 import { fixtureRaw } from "./fixture";
 import type { Game } from "./scoring";
-import { coverer, liveFor, matchGame, slateDays, teamMatches, weekDays, type ScoreEvent } from "./scores";
+import { coverer, liveFor, matchGame, slateBack, slateDays, teamMatches, weekDays, type ScoreEvent } from "./scores";
 
 const evs = events as ScoreEvent[];
 const wk6 = fixtureRaw.weeks.find((w) => w.week === 6)!.games as unknown as Game[];
@@ -67,6 +67,17 @@ describe("bowl season", () => {
     expect(slateDays("Week 15")).toBe(7);
     expect(slateDays(null)).toBe(7);
     expect(slateDays("CFP")).toBe(42);
+  });
+  it("still reaches round one of the CFP after the lock moves to the quarterfinals", () => {
+    // The lock moved from Dec 17 to Dec 30; the first-round games were Dec 18 to 20.
+    const days = weekDays("2026-12-30T20:00:00Z", slateDays("CFP") + slateBack("CFP") - 1, slateBack("CFP"));
+    expect(days).toContain("20261218");
+    expect(days).toContain("20261220");
+    expect(days).toContain("20270101");
+    expect(days).toContain("20270125");
+    expect(slateBack("Week 15")).toBe(1);
+    expect(slateBack("Bowl")).toBe(1);
+    expect(weekDays("2026-10-22T19:30:00Z", 7, slateBack("Week 8"))[0]).toBe("20261021");
   });
   it("matches Appalachian State to ESPN's App State", () => {
     expect(teamMatches("Appalachian State", "NCAA", { names: ["App State", "App State", "App State Mountaineers", "APP", "Mountaineers"], score: null })).toBe(true);
