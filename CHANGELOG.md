@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.28.6 — 2026-12-31 · Final scores are saved
+- **Final scores are now saved with each game** when it is graded (`away_score` and `home_score` on `games`,
+  migration 0021). A finished game shows its score at once and keeps it even when ESPN does not answer.
+- The grading job also fills in the score for a game that was graded by hand.
+- All 466 finished games of the season were filled in from ESPN. Every score agrees with the recorded result.
+
 ## 0.28.5 — 2026-12-31 · Scores for earlier CFP rounds
 - **Fixed: finished first-round CFP games showed the line instead of the score.** Scores were only looked up from the
   day before the lock, and the CFP lock moves forward each round, so round one fell outside the search. CFP and

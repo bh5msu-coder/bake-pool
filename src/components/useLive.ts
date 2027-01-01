@@ -1,7 +1,7 @@
 "use client";
 // Live scores for one week, shared by the Week tab and the sidebar's Entry card.
-import { useEffect, useState } from "react";
-import type { LiveGame } from "@/lib/scores";
+import { useEffect, useMemo, useState } from "react";
+import { storedFinals, withStored, type LiveGame } from "@/lib/scores";
 import type { Game, Week } from "@/lib/scoring";
 
 export type LiveMap = Map<number, LiveGame>;
@@ -20,8 +20,10 @@ export function useLive(week: Week | undefined, demo: boolean): Live {
   const [state, setState] = useState<Live>({ live: new Map(), updatedAt: null });
   const id = week?.id, deadline = week?.deadline, num = week?.week;
   const allGraded = !!week && week.games.length > 0 && week.games.every((g) => g.result);
+  // Final scores saved with the games: shown at once, and kept if the score feed fails or leaves a game out.
+  const stored = useMemo(() => storedFinals(week?.games ?? []), [week?.games]);
   useEffect(() => {
-    setState({ live: new Map(), updatedAt: null });
+    setState({ live: new Map(stored.map((g) => [g.num, g])), updatedAt: null });
     if (!id || !deadline) return;
     // Demo reopens the latest week for picking, so it skips the time window and asks for that week's real scores.
     const start = Date.parse(deadline) - 6 * 864e5, end = Date.parse(deadline) + 8 * 864e5;
@@ -44,7 +46,7 @@ export function useLive(week: Week | undefined, demo: boolean): Live {
             }
           }
           if (got && !stop) {
-            setState({ live: new Map(got.games.map((g) => [g.num, g])), updatedAt: got.at });
+            setState({ live: new Map(withStored(got.games, stored).map((g) => [g.num, g])), updatedAt: got.at });
             const soon = got.games.some((g) => g.state === "in" || (g.state === "pre" && Date.parse(g.start) - Date.now() < 20 * 60_000));
             if (soon) next = 60_000;
           }
@@ -56,7 +58,7 @@ export function useLive(week: Week | undefined, demo: boolean): Live {
     const onVis = () => { if (document.visibilityState === "visible" && !recent.get(url)?.final) { window.clearTimeout(timer); void load(); } };
     document.addEventListener("visibilitychange", onVis);
     return () => { stop = true; window.clearTimeout(timer); document.removeEventListener("visibilitychange", onVis); };
-  }, [id, deadline, num, allGraded, demo]);
+  }, [id, deadline, num, allGraded, stored, demo]);
   return state;
 }
 

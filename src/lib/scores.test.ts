@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import events from "@/fixtures/espn-week6.json";
 import { fixtureRaw } from "./fixture";
 import type { Game } from "./scoring";
-import { coverer, liveFor, matchGame, slateBack, slateDays, teamMatches, weekDays, type ScoreEvent } from "./scores";
+import { coverer, liveFor, matchGame, slateBack, slateDays, storedFinals, teamMatches, weekDays, withStored, type ScoreEvent } from "./scores";
 
 const evs = events as ScoreEvent[];
 const wk6 = fixtureRaw.weeks.find((w) => w.week === 6)!.games as unknown as Game[];
@@ -82,5 +82,28 @@ describe("bowl season", () => {
   it("matches Appalachian State to ESPN's App State", () => {
     expect(teamMatches("Appalachian State", "NCAA", { names: ["App State", "App State", "App State Mountaineers", "APP", "Mountaineers"], score: null })).toBe(true);
     expect(teamMatches("MTSU", "NCAA", { names: ["Middle Tennessee", "MTSU", "Middle Tennessee Blue Raiders", "MTSU", "Blue Raiders"], score: null })).toBe(true);
+  });
+});
+
+describe("stored final scores", () => {
+  const games = [
+    { num: 1, result: "Texas", awayScore: 18, homeScore: 44 },
+    { num: 2, result: "Iowa", awayScore: null, homeScore: null },
+    { num: 3, result: null, awayScore: null, homeScore: null },
+  ];
+  it("turns saved scores into finals and skips games without one", () => {
+    const s = storedFinals(games);
+    expect(s).toHaveLength(1);
+    expect(s[0]).toMatchObject({ num: 1, completed: true, awayScore: 18, homeScore: 44, covering: "Texas" });
+  });
+  it("fills in a game the feed left out and keeps what the feed has", () => {
+    const fed = { num: 3, state: "in" as const, detail: "Q2", completed: false, start: "2026-12-30T20:00Z", awayScore: 7, homeScore: 3, covering: "X" };
+    const out = withStored([fed], storedFinals(games));
+    expect(out.find((g) => g.num === 1)?.homeScore).toBe(44);
+    expect(out.find((g) => g.num === 3)).toEqual(fed);
+  });
+  it("prefers the saved final when the feed shows the game unfinished", () => {
+    const fed = { num: 1, state: "pre" as const, detail: "", completed: false, start: "2026-12-19T20:00Z", awayScore: null, homeScore: null, covering: null };
+    expect(withStored([fed], storedFinals(games))[0]).toMatchObject({ completed: true, awayScore: 18, start: "2026-12-19T20:00Z" });
   });
 });
