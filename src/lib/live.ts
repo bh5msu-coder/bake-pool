@@ -47,18 +47,25 @@ export async function gradeFinals(sb: SupabaseClient, now = Date.now()) {
   const report: { week: string; graded: string[]; unmatched: string[] }[] = [];
   const finals: FinalGame[] = []; // games graded on this run, for "final score" notifications
   for (const w of (weeks ?? []).filter((x) => inWindow(x.deadline, now, x.label))) {
-    const { data: rows } = await sb.from("games").select("id,num,league,away,home,fav,spread,line,result").eq("week_id", w.id);
+    const { data: rows } = await sb.from("games").select("id,num,league,away,home,fav,spread,line,result,away_score,home_score").eq("week_id", w.id);
     const games = (rows ?? []).map((r) => ({ ...r, spread: Number(r.spread), picks: {} })) as (Game & { id: number })[];
     const open = games.filter((g) => !g.result);
-    if (!open.length) continue;
-    const events = await eventsFor(open, w.deadline!, 0, w.label, now);
+    // Graded by hand, or before scores were saved: the result stands, only the score is filled in.
+    const bare = games.filter((g) => g.result && ((g as { away_score?: number | null }).away_score ?? null) === null);
+    if (!open.length && !bare.length) continue;
+    const events = await eventsFor([...open, ...bare], w.deadline!, 0, w.label, now);
     const graded: string[] = [], unmatched: string[] = [];
+    for (const g of bare) {
+      const live = liveFor(g, matchGame(g, events));
+      if (!live?.completed || live.awayScore === null || live.homeScore === null) continue;
+      await sb.from("games").update({ away_score: live.awayScore, home_score: live.homeScore }).eq("id", g.id).is("away_score", null);
+    }
     for (const g of open) {
       const m = matchGame(g, events);
       if (!m) { unmatched.push(`${g.away} at ${g.home}`); continue; }
       const live = liveFor(g, m);
       if (!live?.completed || !live.covering) continue;
-      const { error: uErr } = await sb.from("games").update({ result: live.covering }).eq("id", g.id).is("result", null);
+      const { error: uErr } = await sb.from("games").update({ result: live.covering, away_score: live.awayScore, home_score: live.homeScore }).eq("id", g.id).is("result", null);
       if (uErr) continue;
       graded.push(`${g.away} at ${g.home} → ${live.covering} (${live.awayScore}-${live.homeScore})`);
       const { data: picks } = await sb.from("picks").select("player_id,team").eq("game_id", g.id);

@@ -139,6 +139,20 @@ export function liveFor(g: Game, m: Matched | null): LiveGame | null {
   };
 }
 
+/** Final scores saved with the games themselves, in the live-score shape, so a finished game never needs ESPN again. */
+export function storedFinals(games: Pick<Game, "num" | "result" | "awayScore" | "homeScore">[]): LiveGame[] {
+  return games.flatMap((g) => (g.result && g.awayScore != null && g.homeScore != null
+    ? [{ num: g.num, state: "post" as const, detail: "Final", completed: true, start: "", awayScore: g.awayScore, homeScore: g.homeScore, covering: g.result }]
+    : []));
+}
+
+/** Fetched scores, with the saved final filling in any finished game the feed left out or has not finished. */
+export function withStored(fetched: LiveGame[], stored: LiveGame[]): LiveGame[] {
+  const got = new Map(fetched.map((g) => [g.num, g]));
+  for (const s of stored) { const f = got.get(s.num); if (!f || !f.completed || f.awayScore === null || f.homeScore === null) got.set(s.num, f ? { ...f, ...s, start: f.start } : s); }
+  return [...got.values()];
+}
+
 /**
  * How many days a slate's games are spread over, counted from the day before its deadline. A numbered week is done by
  * the following Tuesday. Bowl, CFP and Playoff slates run for weeks (the 2026 bowls: Dec 15 to Jan 2), so they get six.

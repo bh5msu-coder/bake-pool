@@ -23,6 +23,9 @@ export interface Game {
   spread: number;
   line: string;
   result: string | null; // team that covered, or "PUSH"
+  /** Final score, saved when the game is graded (null until then, or when graded by hand with no score found). */
+  awayScore?: number | null;
+  homeScore?: number | null;
   /** A human's call on the submitted pick (beats the majority and Claude). */
   entryOverride?: string | null;
   /** Who made the call. */
