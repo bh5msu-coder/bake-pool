@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.28.7 — 2027-01-01 · Finished weeks no longer ask ESPN
+- **A week whose games are all graded, with score and kickoff saved, is shown from the database alone.** No score
+  request is made for it. Kickoff times are saved with the final score (`kickoff` on `games`, migration 0022), so
+  finished games keep their order.
+- Team win-loss and against-the-spread records no longer show on the cards of a fully finished week. They came from
+  the same ESPN request, and were the season-to-date records, not the records at game time.
+- All 468 finished games have a saved score and kickoff.
+
 ## 0.28.6 — 2026-12-31 · Final scores are saved
 - **Final scores are now saved with each game** when it is graded (`away_score` and `home_score` on `games`,
   migration 0021). A finished game shows its score at once and keeps it even when ESPN does not answer.
