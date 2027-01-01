@@ -26,6 +26,8 @@ export interface Game {
   /** Final score, saved when the game is graded (null until then, or when graded by hand with no score found). */
   awayScore?: number | null;
   homeScore?: number | null;
+  /** Kickoff time (ISO), saved with the final score. */
+  kickoff?: string | null;
   /** A human's call on the submitted pick (beats the majority and Claude). */
   entryOverride?: string | null;
   /** Who made the call. */

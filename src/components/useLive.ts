@@ -1,7 +1,7 @@
 "use client";
 // Live scores for one week, shared by the Week tab and the sidebar's Entry card.
 import { useEffect, useMemo, useState } from "react";
-import { storedFinals, withStored, type LiveGame } from "@/lib/scores";
+import { fullyStored, storedFinals, withStored, type LiveGame } from "@/lib/scores";
 import type { Game, Week } from "@/lib/scoring";
 
 export type LiveMap = Map<number, LiveGame>;
@@ -22,9 +22,11 @@ export function useLive(week: Week | undefined, demo: boolean): Live {
   const allGraded = !!week && week.games.length > 0 && week.games.every((g) => g.result);
   // Final scores saved with the games: shown at once, and kept if the score feed fails or leaves a game out.
   const stored = useMemo(() => storedFinals(week?.games ?? []), [week?.games]);
+  // Every game graded with score and kickoff saved: nothing left to ask ESPN for.
+  const saved = fullyStored(week?.games ?? []);
   useEffect(() => {
     setState({ live: new Map(stored.map((g) => [g.num, g])), updatedAt: null });
-    if (!id || !deadline) return;
+    if (!id || !deadline || (saved && !demo)) return;
     // Demo reopens the latest week for picking, so it skips the time window and asks for that week's real scores.
     const start = Date.parse(deadline) - 6 * 864e5, end = Date.parse(deadline) + 8 * 864e5;
     if (!demo && !allGraded && (Date.now() < start || Date.now() > end)) return;
@@ -58,7 +60,7 @@ export function useLive(week: Week | undefined, demo: boolean): Live {
     const onVis = () => { if (document.visibilityState === "visible" && !recent.get(url)?.final) { window.clearTimeout(timer); void load(); } };
     document.addEventListener("visibilitychange", onVis);
     return () => { stop = true; window.clearTimeout(timer); document.removeEventListener("visibilitychange", onVis); };
-  }, [id, deadline, num, allGraded, stored, demo]);
+  }, [id, deadline, num, allGraded, saved, stored, demo]);
   return state;
 }
 

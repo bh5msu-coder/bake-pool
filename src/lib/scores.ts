@@ -140,16 +140,20 @@ export function liveFor(g: Game, m: Matched | null): LiveGame | null {
 }
 
 /** Final scores saved with the games themselves, in the live-score shape, so a finished game never needs ESPN again. */
-export function storedFinals(games: Pick<Game, "num" | "result" | "awayScore" | "homeScore">[]): LiveGame[] {
+export function storedFinals(games: Pick<Game, "num" | "result" | "awayScore" | "homeScore" | "kickoff">[]): LiveGame[] {
   return games.flatMap((g) => (g.result && g.awayScore != null && g.homeScore != null
-    ? [{ num: g.num, state: "post" as const, detail: "Final", completed: true, start: "", awayScore: g.awayScore, homeScore: g.homeScore, covering: g.result }]
+    ? [{ num: g.num, state: "post" as const, detail: "Final", completed: true, start: g.kickoff ?? "", awayScore: g.awayScore, homeScore: g.homeScore, covering: g.result }]
     : []));
 }
+
+/** True when every game of a week is graded with its score and kickoff saved: the week needs nothing more from ESPN. */
+export const fullyStored = (games: Pick<Game, "result" | "awayScore" | "homeScore" | "kickoff">[]) =>
+  games.length > 0 && games.every((g) => g.result && g.awayScore != null && g.homeScore != null && !!g.kickoff);
 
 /** Fetched scores, with the saved final filling in any finished game the feed left out or has not finished. */
 export function withStored(fetched: LiveGame[], stored: LiveGame[]): LiveGame[] {
   const got = new Map(fetched.map((g) => [g.num, g]));
-  for (const s of stored) { const f = got.get(s.num); if (!f || !f.completed || f.awayScore === null || f.homeScore === null) got.set(s.num, f ? { ...f, ...s, start: f.start } : s); }
+  for (const s of stored) { const f = got.get(s.num); if (!f || !f.completed || f.awayScore === null || f.homeScore === null) got.set(s.num, f ? { ...f, ...s, start: f.start || s.start } : s); }
   return [...got.values()];
 }
 

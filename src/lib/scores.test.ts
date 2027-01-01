@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import events from "@/fixtures/espn-week6.json";
 import { fixtureRaw } from "./fixture";
 import type { Game } from "./scoring";
-import { coverer, liveFor, matchGame, slateBack, slateDays, storedFinals, teamMatches, weekDays, withStored, type ScoreEvent } from "./scores";
+import { coverer, fullyStored, liveFor, matchGame, slateBack, slateDays, storedFinals, teamMatches, weekDays, withStored, type ScoreEvent } from "./scores";
 
 const evs = events as ScoreEvent[];
 const wk6 = fixtureRaw.weeks.find((w) => w.week === 6)!.games as unknown as Game[];
@@ -105,5 +105,18 @@ describe("stored final scores", () => {
   it("prefers the saved final when the feed shows the game unfinished", () => {
     const fed = { num: 1, state: "pre" as const, detail: "", completed: false, start: "2026-12-19T20:00Z", awayScore: null, homeScore: null, covering: null };
     expect(withStored([fed], storedFinals(games))[0]).toMatchObject({ completed: true, awayScore: 18, start: "2026-12-19T20:00Z" });
+  });
+});
+
+describe("fully stored weeks", () => {
+  const g = { result: "Texas", awayScore: 18, homeScore: 44, kickoff: "2026-12-19T17:00:00Z" };
+  it("needs a result, both scores and a kickoff on every game", () => {
+    expect(fullyStored([g, g])).toBe(true);
+    expect(fullyStored([g, { ...g, kickoff: null }])).toBe(false);
+    expect(fullyStored([g, { ...g, result: null }])).toBe(false);
+    expect(fullyStored([])).toBe(false);
+  });
+  it("uses the saved kickoff as the start time", () => {
+    expect(storedFinals([{ num: 1, ...g }])[0].start).toBe(g.kickoff);
   });
 });

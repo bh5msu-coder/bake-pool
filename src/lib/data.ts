@@ -42,7 +42,7 @@ export async function loadSeason(sb: SupabaseClient): Promise<Season> {
     const game: Game = {
       id: g.id as number, num: g.num as number, league: g.league as Game["league"],
       away: g.away as string, home: g.home as string, fav: g.fav as string, spread: Number(g.spread),
-      line: g.line as string, result: (g.result as string) ?? null, awayScore: (g.away_score as number) ?? null, homeScore: (g.home_score as number) ?? null,
+      line: g.line as string, result: (g.result as string) ?? null, awayScore: (g.away_score as number) ?? null, homeScore: (g.home_score as number) ?? null, kickoff: (g.kickoff as string) ?? null,
       entryOverride: (g.entry_override as string) ?? null,
       entryOverrideBy: (g.entry_override_by as string) ?? null, entryOverrideAt: (g.entry_override_at as string) ?? null, picks: {},
     };
